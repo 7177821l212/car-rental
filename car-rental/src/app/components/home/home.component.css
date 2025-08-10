@@ -1,0 +1,83 @@
+/* Carousel Styles */
+.carousel-slides {
+    transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.carousel-indicator {
+    transition: all 0.3s ease;
+}
+
+/* Prevent layout shift during carousel transition */
+.carousel-slide {
+    flex-shrink: 0;
+    width: 100%;
+}
+
+/* Button hover effects */
+#prev-btn:hover, #next-btn:hover {
+    transform: scale(1.1);
+    transition: transform 0.2s ease;
+}
+
+
+   .animate-fade-in-up {
+      animation: fadeInUp 0.3s ease-out forwards;
+    }
+    .animate-fade-out-down {
+      animation: fadeOutDown 0.3s ease-out forwards;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeOutDown {
+      from { opacity: 1; transform: translateY(0); }
+      to { opacity: 0; transform: translateY(20px); }
+    }
+
+
+
+    @keyframes float-primary {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-8px); }
+}
+
+@keyframes float-secondary {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-6px); }
+}
+
+@keyframes float-tertiary {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-4px); }
+}
+
+@keyframes float-quaternary {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+}
+
+/* Tailwind utility classes for the animations */
+.animate-float-primary {
+    animation: float-primary 3s ease-in-out infinite;
+}
+
+.animate-float-secondary {
+    animation: float-secondary 3.5s ease-in-out infinite 0.5s;
+}
+
+.animate-float-tertiary {
+    animation: float-tertiary 4s ease-in-out infinite 1s;
+}
+
+.animate-float-quaternary {
+    animation: float-quaternary 3.2s ease-in-out infinite 1.5s;
+}
+
+/* Ensure hover animations work alongside floating animations */
+.animate-float-primary:hover,
+.animate-float-secondary:hover,
+.animate-float-tertiary:hover,
+.animate-float-quaternary:hover {
+    animation-play-state: running; /* Keeps floating animation running during hover */
+}

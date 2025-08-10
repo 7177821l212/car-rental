@@ -1,0 +1,9 @@
+/* You can add custom styles here if needed */
+.container {
+  max-width: 1200px;
+}
+
+/* Animation for accordion */
+.collapse {
+  transition: all 0.3s ease;
+}

@@ -1,0 +1,325 @@
+<div class="user-management">
+  <div class="page-header">
+    <h1>User Management</h1>
+    <button class="btn btn-primary" (click)="showAddModal = true">
+      <i class="fas fa-plus"></i> Add User
+    </button>
+  </div>
+
+  <!-- Search and Filters -->
+  <div class="filters-section">
+    <div class="search-box">
+      <input 
+        type="text" 
+        placeholder="Search users..." 
+        [(ngModel)]="searchTerm"
+        (input)="filterUsers()"
+        class="form-control"
+      >
+    </div>
+    <div class="filter-controls">
+      <select [(ngModel)]="selectedRole" (change)="filterUsers()" class="form-control">
+        <option value="">All Roles</option>
+        <option value="admin">Admin</option>
+        <option value="customer">Customer</option>
+        <option value="manager">Manager</option>
+      </select>
+      <select [(ngModel)]="selectedStatus" (change)="filterUsers()" class="form-control">
+        <option value="">All Status</option>
+        <option value="active">Active</option>
+        <option value="inactive">Inactive</option>
+        <option value="suspended">Suspended</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-container" *ngIf="isLoading">
+    <div class="loading-spinner"></div>
+    <p>Loading users...</p>
+  </div>
+
+  <!-- Users Table -->
+  <div class="users-table-container" *ngIf="!isLoading">
+    <table class="users-table" *ngIf="paginatedUsers.length > 0">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let user of paginatedUsers" class="user-row">
+          <td>{{ user.name }}</td>
+          <td>{{ user.email }}</td>
+          <td>{{ user.phone }}</td>
+          <td>
+            <span class="role-badge" [class]="getRoleClass(user.role)">
+              {{ user.role }}
+            </span>
+          </td>
+          <td>
+            <span class="status-badge" [class]="getStatusClass(user.status)">
+              {{ user.status }}
+            </span>
+          </td>
+          <td class="actions">
+            <button class="btn btn-sm btn-info" (click)="viewUser(user)">
+              <i class="fas fa-eye"></i>
+            </button>
+            <button class="btn btn-sm btn-warning" (click)="editUser(user)">
+              <i class="fas fa-edit"></i>
+            </button>
+            <button class="btn btn-sm btn-danger" (click)="currentUser = user; showDeleteModal = true">
+              <i class="fas fa-trash"></i>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="paginatedUsers.length === 0">
+      <i class="fas fa-users"></i>
+      <h3>No users found</h3>
+      <p>No users match your current filters.</p>
+    </div>
+  </div>
+
+  <!-- Pagination -->
+  <div class="pagination" *ngIf="totalPages > 1">
+    <button 
+      class="btn btn-outline-primary" 
+      [disabled]="currentPage === 1"
+      (click)="changePage(currentPage - 1)"
+    >
+      Previous
+    </button>
+    <span class="page-info">
+      Page {{ currentPage }} of {{ totalPages }}
+    </span>
+    <button 
+      class="btn btn-outline-primary" 
+      [disabled]="currentPage === totalPages"
+      (click)="changePage(currentPage + 1)"
+    >
+      Next
+    </button>
+  </div>
+
+  <!-- Add User Modal -->
+  <div class="modal" *ngIf="showAddModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Add New User</h2>
+        <button class="close-btn" (click)="closeAddModal()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form (ngSubmit)="addUser()">
+          <div class="form-group">
+            <label for="name">Name</label>
+            <input 
+              type="text" 
+              id="name" 
+              [(ngModel)]="newUser.name" 
+              name="name"
+              class="form-control" 
+              required
+            >
+          </div>
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input 
+              type="email" 
+              id="email" 
+              [(ngModel)]="newUser.email" 
+              name="email"
+              class="form-control" 
+              required
+            >
+          </div>
+          <div class="form-group">
+            <label for="phone">Phone</label>
+            <input 
+              type="tel" 
+              id="phone" 
+              [(ngModel)]="newUser.phone" 
+              name="phone"
+              class="form-control" 
+              required
+            >
+          </div>
+          <div class="form-group">
+            <label for="role">Role</label>
+            <select id="role" [(ngModel)]="newUser.role" name="role" class="form-control">
+              <option value="customer">Customer</option>
+              <option value="admin">Admin</option>
+              <option value="manager">Manager</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="status">Status</label>
+            <select id="status" [(ngModel)]="newUser.status" name="status" class="form-control">
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+              <option value="suspended">Suspended</option>
+            </select>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" (click)="closeAddModal()">
+              Cancel
+            </button>
+            <button type="submit" class="btn btn-primary">
+              Add User
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit User Modal -->
+  <div class="modal" *ngIf="showEditModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Edit User</h2>
+        <button class="close-btn" (click)="closeEditModal()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form (ngSubmit)="updateUser()">
+          <div class="form-group">
+            <label for="edit-name">Name</label>
+            <input 
+              type="text" 
+              id="edit-name" 
+              [(ngModel)]="currentUser.name" 
+              name="name"
+              class="form-control" 
+              required
+            >
+          </div>
+          <div class="form-group">
+            <label for="edit-email">Email</label>
+            <input 
+              type="email" 
+              id="edit-email" 
+              [(ngModel)]="currentUser.email" 
+              name="email"
+              class="form-control" 
+              required
+            >
+          </div>
+          <div class="form-group">
+            <label for="edit-phone">Phone</label>
+            <input 
+              type="tel" 
+              id="edit-phone" 
+              [(ngModel)]="currentUser.phone" 
+              name="phone"
+              class="form-control" 
+              required
+            >
+          </div>
+          <div class="form-group">
+            <label for="edit-role">Role</label>
+            <select id="edit-role" [(ngModel)]="currentUser.role" name="role" class="form-control">
+              <option value="customer">Customer</option>
+              <option value="admin">Admin</option>
+              <option value="manager">Manager</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="edit-status">Status</label>
+            <select id="edit-status" [(ngModel)]="currentUser.status" name="status" class="form-control">
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+              <option value="suspended">Suspended</option>
+            </select>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" (click)="closeEditModal()">
+              Cancel
+            </button>
+            <button type="submit" class="btn btn-primary">
+              Update User
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- View User Modal -->
+  <div class="modal" *ngIf="showViewModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>User Details</h2>
+        <button class="close-btn" (click)="closeViewModal()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="user-details">
+          <div class="detail-row">
+            <strong>Name:</strong> {{ currentUser?.name }}
+          </div>
+          <div class="detail-row">
+            <strong>Email:</strong> {{ currentUser?.email }}
+          </div>
+          <div class="detail-row">
+            <strong>Phone:</strong> {{ currentUser?.phone }}
+          </div>
+          <div class="detail-row">
+            <strong>Role:</strong> 
+            <span class="role-badge" [class]="getRoleClass(currentUser?.role)">
+              {{ currentUser?.role }}
+            </span>
+          </div>
+          <div class="detail-row">
+            <strong>Status:</strong> 
+            <span class="status-badge" [class]="getStatusClass(currentUser?.status)">
+              {{ currentUser?.status }}
+            </span>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-secondary" (click)="closeViewModal()">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal" *ngIf="showDeleteModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Confirm Delete</h2>
+        <button class="close-btn" (click)="closeDeleteModal()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p>Are you sure you want to delete user "{{ currentUser?.name }}"?</p>
+        <p>This action cannot be undone.</p>
+        <div class="modal-actions">
+          <button class="btn btn-secondary" (click)="closeDeleteModal()">
+            Cancel
+          </button>
+          <button class="btn btn-danger" (click)="deleteUser()">
+            Delete User
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div> 

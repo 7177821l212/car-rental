@@ -1,0 +1,81 @@
+<div class="payment-success-container">
+  <!-- Confirmation Modal -->
+  <div class="modal-overlay" *ngIf="showConfirmationModal">
+    <div class="modal-content">
+                   <div class="success-icon" *ngIf="paymentStatus === 'success'">
+        <span class="check-icon">✓</span>
+      </div>
+      
+      <div class="error-icon" *ngIf="paymentStatus === 'failed' || paymentStatus === 'error' || paymentStatus === 'cancelled'">
+        <span class="error-icon">✗</span>
+      </div>
+      
+      <div class="cancelled-icon" *ngIf="paymentStatus === 'cancelled'">
+        <span class="cancelled-icon">❌</span>
+      </div>
+      
+      <h2 class="success-title" *ngIf="paymentStatus === 'success'">Payment Successful!</h2>
+      <h2 class="error-title" *ngIf="paymentStatus === 'failed' || paymentStatus === 'error'">Payment Failed</h2>
+      <h2 class="cancelled-title" *ngIf="paymentStatus === 'cancelled'">Payment Cancelled</h2>
+      
+      <p class="success-message" *ngIf="paymentStatus === 'success'">Your car rental booking has been confirmed.</p>
+      <p class="error-message" *ngIf="paymentStatus === 'failed' || paymentStatus === 'error'">
+        {{ errorMessage || 'Payment was not completed successfully.' }}
+      </p>
+      <p class="cancelled-message" *ngIf="paymentStatus === 'cancelled'">
+        {{ errorMessage || 'Payment was cancelled by you.' }}
+      </p>
+      
+      <div class="payment-details" *ngIf="orderId">
+        <div class="detail-item">
+          <strong>Order ID:</strong> {{ orderId }}
+        </div>
+        <div class="detail-item" *ngIf="paymentAmount">
+          <strong>Amount:</strong> ₹{{ paymentAmount }}
+        </div>
+      </div>
+      
+      <div class="booking-details" *ngIf="bookingDetails">
+        <div class="detail-item">
+          <strong>Booking ID:</strong> {{ bookingDetails.id }}
+        </div>
+        <div class="detail-item">
+          <strong>Car:</strong> {{ bookingDetails.carName }}
+        </div>
+        <div class="detail-item">
+          <strong>Total Amount:</strong> ₹{{ bookingDetails.totalPrice }}
+        </div>
+        <div class="detail-item">
+          <strong>Pickup Location:</strong> {{ bookingDetails.pickupLocation }}
+        </div>
+        <div class="detail-item">
+          <strong>Drop Location:</strong> {{ bookingDetails.dropLocation }}
+        </div>
+        <div class="detail-item">
+          <strong>Start Date:</strong> {{ bookingDetails.startDate }}
+        </div>
+        <div class="detail-item">
+          <strong>End Date:</strong> {{ bookingDetails.endDate }}
+        </div>
+      </div>
+      
+      <div class="booking-details" *ngIf="!bookingDetails && paymentStatus === 'success'">
+        <div class="detail-item">
+          <strong>Note:</strong> Your payment was successful! Booking details will be available in your bookings section.
+        </div>
+      </div>
+      
+             <div class="modal-actions">
+         <button class="btn btn-primary" (click)="goToMyBookings()">
+           📋 My Bookings
+         </button>
+         <button class="btn btn-secondary" (click)="goToHome()">
+           🏠 Go to Home
+         </button>
+         <button class="btn btn-outline" (click)="closeModal()" *ngIf="paymentStatus === 'success'">
+           ✕ Close
+         </button>
+       </div>
+    </div>
+  </div>
+</div> 

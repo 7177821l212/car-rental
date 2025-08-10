@@ -1,0 +1,192 @@
+<div *ngIf="activeTab() === 'bookings'" class="space-y-8">
+  <div class="flex justify-between items-center">
+    <h2 class="text-2xl font-semibold">My Bookings</h2>
+    <div class="text-sm text-gray-500">
+      {{ getBookingCount() }} booking{{ getBookingCount() !== 1 ? 's' : '' }} found
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="text-center py-8">
+    <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-700"></div>
+    <p class="mt-2 text-gray-600">Loading your bookings...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error" class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
+    <p>{{ error }}</p>
+    <button (click)="loadBookings()" class="mt-2 text-sm underline">Try again</button>
+  </div>
+
+  <!-- Filter Section -->
+  <div *ngIf="!loading && allBookings.length > 0" class="bg-white rounded-lg shadow-sm p-6">
+    <h3 class="text-lg font-medium mb-4">Filter Bookings</h3>
+    
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <!-- Search -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Search</label>
+        <input 
+          type="text" 
+          [(ngModel)]="searchTerm" 
+          (input)="onSearchChange()"
+          placeholder="Search by car name, location..."
+          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+      </div>
+
+      <!-- Status Filter -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+        <select 
+          [(ngModel)]="statusFilter" 
+          (change)="onStatusFilterChange()"
+          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <option *ngFor="let option of statusOptions" [value]="option.value">
+            {{ option.label }}
+          </option>
+        </select>
+      </div>
+
+      <!-- Date Filter -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Date Range</label>
+        <select 
+          [(ngModel)]="dateFilter" 
+          (change)="onDateFilterChange()"
+          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <option *ngFor="let option of dateOptions" [value]="option.value">
+            {{ option.label }}
+          </option>
+        </select>
+      </div>
+
+      <!-- Clear Filters -->
+      <div class="flex items-end">
+        <button 
+          (click)="clearFilters()"
+          class="w-full px-4 py-2 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition">
+          Clear Filters
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bookings List -->
+  <div *ngIf="!loading && filteredBookings.length > 0" class="bg-white rounded-lg shadow-sm p-6">
+    <h3 class="text-lg font-medium mb-4">All Bookings</h3>
+    
+    <div class="space-y-4">
+      <div *ngFor="let booking of filteredBookings" class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition">
+        <div class="flex flex-col md:flex-row gap-4">
+          <img [src]="getCarImage(booking)" 
+               [alt]="getCarName(booking)" 
+               class="w-full max-w-xs md:w-48 h-32 object-cover rounded-lg"
+               (error)="onImageError($event)">
+          
+          <div class="flex-1 min-w-0">
+            <div class="flex justify-between items-start mb-2">
+              <h4 class="text-lg font-medium text-gray-900">{{ getCarName(booking) }}</h4>
+              <span class="px-3 py-1 text-sm rounded-full" [ngClass]="getStatusColor(getBookingStatus(booking))">
+                {{ getBookingStatus(booking) }}
+              </span>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+              <div>
+                <span class="text-gray-500">Booking Dates:</span>
+                <p class="font-medium">{{ formatDate(booking.start_date) }} - {{ formatDate(booking.end_date) }}</p>
+              </div>
+              
+              <div>
+                <span class="text-gray-500">Total Amount:</span>
+                <p class="font-medium">{{ formatCurrency(booking.total_amount || 0) }}</p>
+              </div>
+              
+              <div>
+                <span class="text-gray-500">Pickup Location:</span>
+                <p class="font-medium">{{ booking.pickup_location || 'Default Location' }}</p>
+              </div>
+              
+              <div>
+                <span class="text-gray-500">Drop Location:</span>
+                <p class="font-medium">{{ booking.drop_location || 'Default Location' }}</p>
+              </div>
+              
+              <div>
+                <span class="text-gray-500">Payment Status:</span>
+                <p class="font-medium" [ngClass]="{
+                  'text-green-600': booking.payment_status === 'paid',
+                  'text-yellow-600': booking.payment_status === 'pending',
+                  'text-red-600': booking.payment_status === 'refunded'
+                }">
+                  {{ (booking.payment_status || 'pending') | titlecase }}
+                </p>
+              </div>
+              
+              <div>
+                <span class="text-gray-500">Paid Amount:</span>
+                <p class="font-medium">{{ formatCurrency(booking.paid_amount || 0) }}</p>
+              </div>
+              
+              <div>
+                <span class="text-gray-500">Booking Type:</span>
+                <p class="font-medium">{{ (booking.booking_type || 'self-drive') | titlecase }}</p>
+              </div>
+
+              <div *ngIf="booking.booking_date">
+                <span class="text-gray-500">Booked On:</span>
+                <p class="font-medium">{{ formatDate(booking.booking_date) }}</p>
+              </div>
+            </div>
+            
+            <div class="flex flex-wrap gap-2 mt-4">
+              <button *ngIf="booking.status === 'confirmed' && getBookingStatus(booking) === 'Upcoming'" 
+                      (click)="cancelBooking(booking.id!)"
+                      class="px-3 py-1 text-sm bg-red-100 text-red-700 rounded-md hover:bg-red-200 transition">
+                Cancel Booking
+              </button>
+              
+              <button *ngIf="getBookingStatus(booking) === 'Ongoing'" 
+                      (click)="extendBooking(booking.id!)"
+                      class="px-3 py-1 text-sm bg-blue-100 text-blue-700 rounded-md hover:bg-blue-200 transition">
+                Extend Booking
+              </button>
+              
+              <button class="px-3 py-1 text-sm bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition">
+                Contact Support
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- No Bookings State -->
+  <div *ngIf="!loading && filteredBookings.length === 0 && allBookings.length > 0" class="text-center py-12">
+    <div class="text-gray-400 mb-4">
+      <svg class="mx-auto h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+      </svg>
+    </div>
+    <h3 class="text-lg font-medium text-gray-900 mb-2">No bookings match your filters</h3>
+    <p class="text-gray-500 mb-4">Try adjusting your search criteria or clear the filters.</p>
+    <button (click)="clearFilters()" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+      Clear Filters
+    </button>
+  </div>
+
+  <!-- No Bookings at All -->
+  <div *ngIf="!loading && allBookings.length === 0" class="text-center py-12">
+    <div class="text-gray-400 mb-4">
+      <svg class="mx-auto h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+      </svg>
+    </div>
+    <h3 class="text-lg font-medium text-gray-900 mb-2">No bookings yet</h3>
+    <p class="text-gray-500 mb-4">Start your journey by booking your first car!</p>
+    <button class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+      Browse Cars
+    </button>
+  </div>
+</div>

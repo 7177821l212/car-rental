@@ -1,0 +1,310 @@
+<div class="flex h-screen overflow-hidden">
+  <!-- Main Content -->
+  <div class="flex-1 flex flex-col overflow-auto">
+    <!-- Navbar -->
+
+
+    <!-- Feedback Management Content -->
+    <main class="flex-1 overflow-y-auto p-6 bg-gray-50">
+      <div class="flex justify-between items-center mb-6">
+        <h1 class="text-2xl font-bold text-gray-800">Customer Feedback</h1>
+      </div>
+
+      <!-- Stats Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <div class="bg-white rounded-lg shadow-sm p-4 transition-all duration-300 ease-in-out hover:transform hover:-translate-y-1 hover:shadow-md">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm font-medium text-gray-500">Total Feedback</p>
+              <p class="text-2xl font-bold text-gray-800 mt-1">{{ totalFeedback }}</p>
+            </div>
+            <div class="bg-blue-100 p-3 rounded-full">
+              <i class="fas fa-comment text-blue-600 text-xl"></i>
+            </div>
+          </div>
+        </div>
+        <div class="bg-white rounded-lg shadow-sm p-4 transition-all duration-300 ease-in-out hover:transform hover:-translate-y-1 hover:shadow-md">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm font-medium text-gray-500">Average Rating</p>
+              <p class="text-2xl font-bold text-gray-800 mt-1">{{ averageRating.toFixed(1) }}/5</p>
+            </div>
+            <div class="bg-yellow-100 p-3 rounded-full">
+              <i class="fas fa-star text-yellow-500 text-xl"></i>
+            </div>
+          </div>
+        </div>
+        <div class="bg-white rounded-lg shadow-sm p-4 transition-all duration-300 ease-in-out hover:transform hover:-translate-y-1 hover:shadow-md">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm font-medium text-gray-500">Unread Feedback</p>
+              <p class="text-2xl font-bold text-gray-800 mt-1">{{ unreadFeedback }}</p>
+            </div>
+            <div class="bg-red-100 p-3 rounded-full">
+              <i class="fas fa-envelope text-red-500 text-xl"></i>
+            </div>
+          </div>
+        </div>
+        <div class="bg-white rounded-lg shadow-sm p-4 transition-all duration-300 ease-in-out hover:transform hover:-translate-y-1 hover:shadow-md">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm font-medium text-gray-500">Responded</p>
+              <p class="text-2xl font-bold text-gray-800 mt-1">{{ respondedPercentage }}%</p>
+            </div>
+            <div class="bg-green-100 p-3 rounded-full">
+              <i class="fas fa-check-circle text-green-500 text-xl"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search and Filter Bar -->
+      <div class="bg-white rounded-lg shadow-sm p-4 mb-6 transition-all duration-300 ease-in-out hover:shadow-md">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between space-y-4 md:space-y-0">
+          <div class="relative w-full md:w-64">
+            <input 
+              type="text" 
+              [(ngModel)]="searchQuery" 
+              (input)="applyFilters()"
+              placeholder="Search feedback..." 
+              class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent">
+            <div class="absolute left-3 top-2.5 text-gray-400">
+              <i class="fas fa-search"></i>
+            </div>
+          </div>
+          <div class="flex space-x-2">
+            <select 
+              [(ngModel)]="statusFilter" 
+              (change)="applyFilters()"
+              class="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent">
+              <option value="all">All Status</option>
+              <option value="unread">Unread</option>
+              <option value="responded">Responded</option>
+              <option value="read">Read</option>
+            </select>
+            <select 
+              [(ngModel)]="ratingFilter" 
+              (change)="applyFilters()"
+              class="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent">
+              <option value="all">All Ratings</option>
+              <option value="5">5 Stars</option>
+              <option value="4">4 Stars</option>
+              <option value="3">3 Stars</option>
+              <option value="2">2 Stars</option>
+              <option value="1">1 Star</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feedback List -->
+      <div class="space-y-4">
+        <!-- Feedback Item -->
+        <div *ngFor="let feedback of filteredFeedback" 
+             class="bg-white rounded-lg shadow-sm p-6 transition-all duration-200 ease-in-out hover:transform hover:-translate-y-0.5 hover:shadow-md"
+             [class.border-l-4]="feedback.status === 'unread' || feedback.status === 'responded'"
+             [class.border-blue-500]="feedback.status === 'unread'"
+             [class.border-green-500]="feedback.status === 'responded'"
+             [class.bg-gray-50]="feedback.status === 'unread'">
+          <div class="flex flex-col md:flex-row md:items-start">
+            <div class="flex-shrink-0 mb-4 md:mb-0 md:mr-6">
+              <img class="h-12 w-12 rounded-full" [src]="'https://ui-avatars.com/api/?name=' + feedback.customerName.split(' ').join('+') + '&background=111827&color=fff'" [alt]="feedback.customerName">
+            </div>
+            <div class="flex-1">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="text-lg font-medium text-gray-900">{{ feedback.customerName }}</h3>
+                  <p class="text-sm text-gray-500">{{ feedback.carModel }} • {{ feedback.date }}</p>
+                </div>
+                <div class="text-yellow-500">
+                  <span *ngFor="let star of getStars(feedback.rating).full">
+                    <i class="fas fa-star"></i>
+                  </span>
+                  <span *ngIf="feedback.rating % 1 !== 0">
+                    <i class="fas fa-star-half-alt"></i>
+                  </span>
+                  <span *ngFor="let star of getStars(feedback.rating).empty">
+                    <i class="far fa-star"></i>
+                  </span>
+                </div>
+              </div>
+              <div class="mt-3">
+                <p class="text-gray-700">"{{ feedback.content }}"</p>
+              </div>
+              
+              <!-- Admin Response (if exists) -->
+              <div *ngIf="feedback.adminResponse" class="mt-4 bg-blue-50 p-4 rounded-lg">
+                <div class="flex items-start">
+                  <div class="flex-shrink-0 mr-3">
+                    <img class="h-8 w-8 rounded-full" src="https://ui-avatars.com/api/?name=Admin+User&background=111827&color=fff" alt="Admin User">
+                  </div>
+                  <div>
+                    <div class="flex items-center">
+                      <p class="text-sm font-medium text-gray-900">Admin Response</p>
+                      <span class="ml-2 text-xs text-gray-500">{{ feedback.responseDate }}</span>
+                    </div>
+                    <p class="mt-1 text-sm text-gray-700">"{{ feedback.adminResponse }}"</p>
+                    <!-- Edit Log -->
+                    <div *ngIf="feedback.adminResponseEditLog" class="mt-2 text-xs text-gray-500 italic">
+                      Edited on {{ feedback.adminResponseEditLog | date:'medium' }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="mt-4 flex items-center space-x-4">
+                <!-- Respond or Edit Response button logic -->
+                <button *ngIf="!feedback.adminResponse" (click)="openResponseModal(feedback)" class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                  <i class="fas fa-reply"></i> Respond
+                </button>
+                <button *ngIf="feedback.adminResponse && !feedback.adminResponseEdited && canEditResponse(feedback)" (click)="openResponseModal(feedback)" class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                  <i class="fas fa-edit"></i> Edit Response
+                </button>
+                <button *ngIf="feedback.status === 'unread'" (click)="markAsRead(feedback.id)" class="text-gray-500 hover:text-gray-700 text-sm font-medium">
+                  <i class="fas fa-check mr-1"></i> Mark as Read
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pagination -->
+      <div *ngIf="filteredFeedback.length > 0" class="bg-white px-2 py-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-t border-gray-200 sm:px-6 mt-6">
+        <!-- Mobile Pagination (Stacked) -->
+        <div class="flex-1 flex justify-between sm:hidden">
+          <button (click)="prevPage()" [disabled]="currentPage === 1" class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 w-1/2 mr-2">
+            Previous
+          </button>
+          <button (click)="nextPage()" [disabled]="currentPage === totalPages" class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 w-1/2 ml-2">
+            Next
+          </button>
+        </div>
+        <!-- Desktop Pagination (Inline) -->
+        <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between w-full">
+          <div class="mb-2 sm:mb-0">
+            <p class="text-sm text-gray-700">
+              Showing <span class="font-medium">{{ (currentPage - 1) * itemsPerPage + 1 }}</span>
+              to <span class="font-medium">{{ min(currentPage * itemsPerPage, filteredFeedback.length) }}</span>
+              of <span class="font-medium">{{ filteredFeedback.length }}</span> results
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-1">
+            <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+              <button (click)="prevPage()" [disabled]="currentPage === 1" class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                <span class="sr-only">Previous</span>
+                <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" />
+                </svg>
+              </button>
+              <ng-container *ngFor="let page of [].constructor(totalPages); let i = index">
+                <button (click)="goToPage(i + 1)" [class.bg-blue-50]="currentPage === i + 1" class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
+                  {{ i + 1 }}
+                </button>
+              </ng-container>
+              <button (click)="nextPage()" [disabled]="currentPage === totalPages" class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                <span class="sr-only">Next</span>
+                <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
+                </svg>
+              </button>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Respond to Feedback Modal -->
+<div *ngIf="showResponseModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 transition-opacity duration-300">
+  <div class="bg-white rounded-lg shadow-xl w-full max-w-2xl">
+    <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+      <h3 class="text-lg font-semibold text-gray-900">Respond to Feedback</h3>
+      <button (click)="closeResponseModal()" class="text-gray-400 hover:text-gray-500">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div class="p-6">
+      <div class="mb-6">
+        <h4 class="text-sm font-medium text-gray-700 mb-1">Original Feedback</h4>
+        <div class="bg-gray-50 p-4 rounded-lg">
+          <div class="flex items-center justify-between mb-2">
+            <p class="font-medium">{{ selectedFeedback?.customerName }}</p>
+            <div class="text-yellow-500">
+              <span *ngFor="let star of getStars(selectedFeedback?.rating || 0).full">
+                <i class="fas fa-star"></i>
+              </span>
+              <span *ngIf="(selectedFeedback?.rating || 0) % 1 !== 0">
+                <i class="fas fa-star-half-alt"></i>
+              </span>
+              <span *ngFor="let star of getStars(selectedFeedback?.rating || 0).empty">
+                <i class="far fa-star"></i>
+              </span>
+            </div>
+          </div>
+          <p class="text-gray-700">"{{ selectedFeedback?.content }}"</p>
+          <p class="text-xs text-gray-500 mt-2">{{ selectedFeedback?.date }}</p>
+        </div>
+      </div>
+      
+      <form>
+        <div class="mb-4">
+          <label class="block text-sm font-medium text-gray-700 mb-1">Your Response</label>
+          <textarea 
+            [(ngModel)]="responseText" 
+            name="responseText"
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent" 
+            rows="5" 
+            placeholder="Type your response here..."></textarea>
+        </div>
+        <div class="flex items-center">
+          <input 
+            [(ngModel)]="notifyCustomer"
+            name="notifyCustomer"
+            id="notifyCustomer" 
+            type="checkbox" 
+            class="h-4 w-4 text-black focus:ring-black border-gray-300 rounded">
+          <label for="notifyCustomer" class="ml-2 block text-sm text-gray-700">
+            Notify customer via email
+          </label>
+        </div>
+      </form>
+    </div>
+    <div class="px-6 py-4 border-t border-gray-200 flex justify-end space-x-3">
+      <button (click)="closeResponseModal()" class="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+        Cancel
+      </button>
+      <button (click)="submitResponse()" class="px-4 py-2 border border-transparent rounded-lg text-sm font-medium text-white bg-black hover:bg-gray-800">
+        Submit Response
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Logout Confirmation Modal -->
+<div *ngIf="showLogoutModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+  <div class="bg-white rounded-lg shadow-xl w-full max-w-md">
+    <div class="p-6">
+      <div class="flex items-center justify-center w-12 h-12 mx-auto bg-red-100 rounded-full">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+      </div>
+      <div class="mt-3 text-center sm:mt-5">
+        <h3 class="text-lg leading-6 font-medium text-gray-900">Confirm Logout</h3>
+        <div class="mt-2">
+          <p class="text-sm text-gray-500">Are you sure you want to logout from the admin panel?</p>
+        </div>
+      </div>
+    </div>
+    <div class="px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-center space-x-3">
+      <button (click)="toggleLogoutModal()" class="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+        Cancel
+      </button>
+      <button class="px-4 py-2 border border-transparent rounded-lg text-sm font-medium text-white bg-red-600 hover:bg-red-700">
+        Logout
+      </button>
+    </div>
+  </div>
+</div>

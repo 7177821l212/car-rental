@@ -1,0 +1,111 @@
+<div class="max-w-xl mx-auto mt-10 bg-white rounded-xl shadow-md p-8 space-y-10">
+  <h2 class="text-2xl font-bold mb-6 text-blue-700">Account Settings</h2>
+
+  <!-- Change Password Section -->
+  <section>
+    <h3 class="text-lg font-semibold mb-4 text-gray-800">Change Password</h3>
+    <form (ngSubmit)="onChangePassword()" #passwordForm="ngForm" class="space-y-4">
+      <div>
+        <label class="block text-gray-700 font-medium mb-1">Current Password</label>
+        <input type="password" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none" [(ngModel)]="passwords.current" name="currentPassword" required>
+      </div>
+      <div>
+        <label class="block text-gray-700 font-medium mb-1">New Password</label>
+        <input type="password" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none" [(ngModel)]="passwords.new" name="newPassword" required>
+      </div>
+      <div>
+        <label class="block text-gray-700 font-medium mb-1">Confirm New Password</label>
+        <input type="password" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none" [(ngModel)]="passwords.confirm" name="confirmPassword" required>
+      </div>
+      <button type="submit" class="w-full py-2 px-4 bg-blue-700 text-white rounded-lg font-semibold hover:bg-blue-800 transition">Change Password</button>
+      <div *ngIf="passwordSuccess" class="mt-2 text-green-600 text-center">Password changed successfully!</div>
+      <div *ngIf="passwordError" class="mt-2 text-red-600 text-center">{{ passwordError }}</div>
+    </form>
+  </section>
+
+  <!-- Notification Preferences -->
+  <section>
+    <h3 class="text-lg font-semibold mb-4 text-gray-800">Notification Preferences</h3>
+    <form (ngSubmit)="onSaveNotifications()" #notificationForm="ngForm" class="space-y-2">
+      <div class="flex items-center">
+        <input type="checkbox" [(ngModel)]="notifications.booking" name="booking" id="booking" class="mr-2">
+        <label for="booking">Booking Confirmations</label>
+      </div>
+      <div class="flex items-center">
+        <input type="checkbox" [(ngModel)]="notifications.reminders" name="reminders" id="reminders" class="mr-2">
+        <label for="reminders">Reminders</label>
+      </div>
+      <div class="flex items-center">
+        <input type="checkbox" [(ngModel)]="notifications.promotions" name="promotions" id="promotions" class="mr-2">
+        <label for="promotions">Promotional Offers</label>
+      </div>
+      <div class="flex items-center">
+        <input type="checkbox" [(ngModel)]="notifications.feedback" name="feedback" id="feedback" class="mr-2">
+        <label for="feedback">Feedback Requests</label>
+      </div>
+      <button type="submit" class="mt-2 w-full py-2 px-4 bg-blue-700 text-white rounded-lg font-semibold hover:bg-blue-800 transition">Save Notification Preferences</button>
+      <div *ngIf="notificationSuccess" class="mt-2 text-green-600 text-center">Preferences updated!</div>
+    </form>
+  </section>
+
+  <!-- Communication Preferences -->
+  <section>
+    <h3 class="text-lg font-semibold mb-4 text-gray-800">Communication Preferences</h3>
+    <form (ngSubmit)="onSaveCommunication()" #communicationForm="ngForm" class="space-y-2">
+      <div class="flex items-center">
+        <input type="checkbox" [(ngModel)]="communication.email" name="commEmail" id="commEmail" class="mr-2">
+        <label for="commEmail">Email</label>
+      </div>
+      <div class="flex items-center">
+        <input type="checkbox" [(ngModel)]="communication.sms" name="commSms" id="commSms" class="mr-2">
+        <label for="commSms">SMS</label>
+      </div>
+      <div class="flex items-center">
+        <input type="checkbox" [(ngModel)]="communication.app" name="commApp" id="commApp" class="mr-2">
+        <label for="commApp">App Notifications</label>
+      </div>
+      <button type="submit" class="mt-2 w-full py-2 px-4 bg-blue-700 text-white rounded-lg font-semibold hover:bg-blue-800 transition">Save Communication Preferences</button>
+      <div *ngIf="communicationSuccess" class="mt-2 text-green-600 text-center">Preferences updated!</div>
+    </form>
+  </section>
+
+  <!-- Account Deletion -->
+  <section>
+    <h3 class="text-lg font-semibold mb-4 text-red-700">Account Deletion</h3>
+    <button type="button" (click)="openDeleteModal()" class="w-full py-2 px-4 bg-red-600 text-white rounded-lg font-semibold hover:bg-red-700 transition">Delete Account</button>
+  </section>
+
+  <!-- Delete Account Modal -->
+  <div *ngIf="showDeleteModal" class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-40 z-50">
+    <div class="bg-white rounded-lg shadow-lg p-8 max-w-md w-full">
+      <h4 class="text-lg font-bold mb-4 text-red-700">Account Deletion Policy</h4>
+      <p class="mb-4 text-gray-700">Deleting your account is permanent and will remove all your data from our system. This action cannot be undone. Please review our <a href="#" class="text-blue-600 underline">data deletion policy</a> for more details.</p>
+      <div class="flex items-center mb-4">
+        <input type="checkbox" id="acceptDelete" [(ngModel)]="acceptDelete" class="mr-2">
+        <label for="acceptDelete">I have read and accept the deletion policy</label>
+      </div>
+      <div class="flex justify-end space-x-2">
+        <button (click)="closeDeleteModal()" class="px-4 py-2 bg-gray-200 rounded hover:bg-gray-300">Cancel</button>
+        <button [disabled]="!acceptDelete" (click)="onDeleteAccount()" class="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 disabled:opacity-50">Delete Account</button>
+      </div>
+      <div *ngIf="deleteSuccess" class="mt-2 text-green-600 text-center">Account deleted successfully!</div>
+      <div *ngIf="deleteError" class="mt-2 text-red-600 text-center">{{ deleteError }}</div>
+    </div>
+  </div>
+
+  <!-- Support & Help -->
+  <section>
+    <h3 class="text-lg font-semibold mb-4 text-gray-800">Support & Help</h3>
+    <div class="space-y-2">
+      <div>
+        <span class="font-medium">Support Email:</span> <a href="mailto:support@carrental.com" class="text-blue-600 underline">support&#64;carrental.com</a>
+      </div>
+      <div>
+        <span class="font-medium">Phone:</span> <a href="tel:+1234567890" class="text-blue-600 underline">+1 234 567 890</a>
+      </div>
+      <div>
+        <a href="#" class="text-blue-600 underline">FAQs</a> | <a href="#" class="text-blue-600 underline">Submit a Support Ticket</a>
+      </div>
+    </div>
+  </section>
+</div>

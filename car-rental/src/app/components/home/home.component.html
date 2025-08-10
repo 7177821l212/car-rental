@@ -1,0 +1,597 @@
+<app-header></app-header>
+
+<section id="home" class="relative h-screen min-h-[600px]">
+    <div class="absolute inset-0 bg-black/30 z-10"></div>
+    
+    <!-- Carousel -->
+    <div class="carousel relative h-full overflow-hidden">
+        <div class="carousel-slides flex h-full transition-transform duration-500 ease-in-out opacity-90">
+            <div class="carousel-slide w-full h-full flex-shrink-0">
+                <img src="assets/images/s1.jpg" alt="Luxury car" class="w-full h-full object-cover" />
+            </div>
+            <div class="carousel-slide w-full h-full flex-shrink-0">
+                <img src="assets/images/s2.jpg" alt="Car rental" class="w-full h-full object-cover" />
+            </div>
+            <div class="carousel-slide w-full h-full flex-shrink-0">
+                <img src="assets/images/s-3.jpg" alt="Car key" class="w-full h-full object-cover" />
+            </div>
+        </div>
+        
+        <!-- Navigation Arrows -->
+        <!-- <button class="absolute left-4 top-1/2 -translate-y-1/2 bg-black/50 text-white p-3 rounded-full z-30 hover:bg-black/70 transition-colors" id="prev-btn">
+            <i class="fas fa-chevron-left w-5 h-5"></i>
+        </button>
+        <button class="absolute right-4 top-1/2 -translate-y-1/2 bg-black/50 text-white p-3 rounded-full z-30 hover:bg-black/70 transition-colors" id="next-btn">
+            <i class="fas fa-chevron-right w-5 h-5"></i>
+        </button> -->
+        
+        <!-- Indicators -->
+        <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex space-x-2 z-30">
+            <div class="w-3 h-3 rounded-full bg-white/50 cursor-pointer carousel-indicator hover:bg-white transition-all duration-300" data-index="0"></div>
+            <div class="w-3 h-3 rounded-full bg-white/50 cursor-pointer carousel-indicator hover:bg-white transition-all duration-300" data-index="1"></div>
+            <div class="w-3 h-3 rounded-full bg-white/50 cursor-pointer carousel-indicator hover:bg-white transition-all duration-300" data-index="2"></div>
+        </div>
+    </div>
+    
+    <!-- Content Overlay -->
+    <div class="absolute inset-0 flex items-center z-30 pt-16 sm:pt-20 md:pt-24 lg:pt-28">
+        <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col lg:flex-row items-center justify-between gap-6 sm:gap-8 lg:gap-12">
+                <!-- Search Form (Left Side) -->
+                <div class="bg-gray-700/75 backdrop-blur-sm rounded-xl p-4 sm:p-6 md:p-8 w-full max-w-sm sm:max-w-md lg:max-w-lg xl:max-w-xl relative z-30 shadow-lg">
+                    <h2 class="text-lg sm:text-xl md:text-2xl lg:text-3xl font-bold text-white mb-2 sm:mb-3">Drive Anywhere</h2>
+                    <p class="text-white/90 text-xs sm:text-sm md:text-base lg:text-lg mb-4 sm:mb-6">Self-drive car rental in Coimbatore</p>
+                    
+                    <form id="searchForm" class="space-y-4" autocomplete="off" (ngSubmit)="goToCarListing()">
+  <div>
+    <label class="block text-white text-xs sm:text-sm md:text-base mb-2">Pickup City</label>
+    <input type="text" id="pickupCity" value="Coimbatore" disabled
+           class="w-full bg-gray-200 border border-gray-200 rounded-lg px-3 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm md:text-base focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 text-gray-700 font-semibold" />
+  </div>
+
+  <div>
+    <label class="block text-white text-xs sm:text-sm md:text-base mb-2">Drop City</label>
+    <input type="text" id="dropCity" placeholder="Enter drop city"
+           class="w-full bg-white border border-gray-200 rounded-lg px-3 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm md:text-base focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+           [(ngModel)]="searchForm.dropCity" name="dropCity" required />
+    <div *ngIf="!searchForm.dropCity && searchForm.dropCity !== undefined" class="text-red-500 text-xs sm:text-sm mt-1">Please enter a valid drop city</div>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+    <div>
+      <label class="block text-white text-xs sm:text-sm md:text-base mb-2">Pickup Date</label>
+      <input type="date" id="startDate"
+             class="w-full bg-white border border-gray-200 rounded-lg px-3 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm md:text-base focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+             [(ngModel)]="searchForm.startDate" name="startDate" required
+             [min]="todayString" [max]="maxBookingDate" />
+      <div *ngIf="searchForm.startDate && !isStartDateValid" class="text-red-500 text-xs sm:text-sm mt-1">Pickup date cannot be in the past</div>
+    </div>
+    <div>
+      <label class="block text-white text-xs sm:text-sm md:text-base mb-2">Drop Date</label>
+      <input type="date" id="endDate"
+             class="w-full bg-white border border-gray-200 rounded-lg px-3 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm md:text-base focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+             [(ngModel)]="searchForm.endDate" name="endDate" required
+             [min]="searchForm.startDate || todayString" [max]="maxBookingDate" />
+      <div *ngIf="searchForm.endDate && !isEndDateValid" class="text-red-500 text-xs sm:text-sm mt-1">Drop date must be after pickup date</div>
+    </div>
+  </div>
+  <button id="searchButton"
+     class="mt-4 sm:mt-6 w-full bg-red-500 hover:bg-red-600 text-white font-semibold py-2 sm:py-3 rounded-lg transition-colors hover:-translate-y-0.5 shadow-lg text-xs sm:text-sm md:text-base flex items-center justify-center text-center cursor-pointer"
+     [disabled]="!isSearchFormValid || isSearching"
+     type="submit">
+    <ng-container *ngIf="isSearching; else searchText">
+      <span class="flex items-center justify-center">
+        <svg class="animate-spin h-5 w-5 mr-2 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+        </svg>
+        Searching...
+      </span>
+    </ng-container>
+    <ng-template #searchText>SEARCH CARS</ng-template>
+  </button>
+</form>
+                </div>
+                
+                <!-- Caption (Right Side) -->
+                <div class="text-white text-center lg:text-right max-w-xl mt-6 sm:mt-8 lg:mt-0 px-4 sm:px-0">
+<h1 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold leading-tight mb-2 sm:mb-3 drop-shadow-lg uppercase tracking-wide"
+    style="font-family: 'Bebas Neue', sans-serif;">
+    Affordable <span class="text-red-400">Self-Drive</span><br> Car Rentals
+</h1>
+
+<p class="text-xs sm:text-sm md:text-base lg:text-lg xl:text-xl opacity-90 leading-relaxed drop-shadow-md" style="font-family: 'Roboto', sans-serif;">
+    Experience the freedom of the road with our well-maintained fleet.
+    Affordable rates, flexible bookings, and exceptional service in Coimbatore.
+</p>
+
+
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- About Section -->
+<section id="about" class="py-12 sm:py-16 md:py-20 lg:py-24 bg-white">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+        <h2 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-gray-800 text-center mb-4 sm:mb-6">About Us</h2>
+        <p class="text-sm sm:text-base md:text-lg lg:text-xl text-red-600 font-semibold max-w-2xl mx-auto mb-8 sm:mb-10 md:mb-12 lg:mb-16 text-center px-4">Trusted self-drive car rental service in Coimbatore since 2012</p>
+        
+        <div class="grid lg:grid-cols-2 gap-8 sm:gap-10 lg:gap-12 items-center">
+            <div class="bg-white rounded-xl p-6 sm:p-8 md:p-10 lg:p-12 shadow-custom h-full">
+                <h3 class="text-lg sm:text-xl md:text-2xl lg:text-3xl font-bold mb-4 sm:mb-6">Welcome to Car Rento</h3>
+                <p class="text-gray-700 mb-4 sm:mb-6 text-sm sm:text-base md:text-lg">
+                    Car Rento started in 2020 with a vision to provide affordable and reliable self-drive car rental services in Coimbatore. Named after Gogularamanaa, a Web Developer, we've grown to become one of the premier car rental companies in the region.
+                </p>
+                <p id="about-more" class="text-gray-700 mb-6 sm:mb-8 text-sm sm:text-base md:text-lg hidden">
+                    We prioritize your safety and comfort, offering a diverse fleet of well-maintained vehicles to suit every need and budget. Whether you need a compact car for city driving or a spacious SUV for family trips, we've got you covered.
+                </p>
+                <button id="read-more-btn" class="text-primary font-semibold text-sm sm:text-base md:text-lg flex items-center">
+                    Read More <i class="fas fa-chevron-down ml-2 text-xs sm:text-sm"></i>
+                </button>
+            </div>
+            <div class="rounded-2xl overflow-hidden shadow-xl">
+                <img src="assets/images/about.jpeg" alt="Our car fleet" class="w-full h-auto object-cover rounded-2xl" />
+            </div>
+        </div>
+    </div>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mt-8 sm:mt-12 md:mt-16 px-4 sm:px-6 lg:px-8 xl:px-32">
+  <!-- Stat 1 -->
+  <div class="text-center p-6 sm:p-8 md:p-10 bg-blue-100 rounded-lg hover:-translate-y-1 hover:shadow-lg transition-transform">
+    <div class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl text-red-500 font-bold text-primary" style="font-family: 'Playfair Display', serif;">500+</div>
+    <div class="text-sm sm:text-base md:text-lg lg:text-xl text-gray-600 font-semibold" style="font-family: 'Inter', sans-serif;">Happy Customers</div>
+  </div>
+
+  <!-- Stat 2 -->
+  <div class="text-center p-6 sm:p-8 md:p-10 bg-blue-100 rounded-lg hover:-translate-y-1 hover:shadow-lg transition-transform">
+    <div class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl text-red-500 font-bold text-primary" style="font-family: 'Playfair Display', serif;">50+</div>
+    <div class="text-sm sm:text-base md:text-lg lg:text-xl text-gray-600 font-semibold" style="font-family: 'Inter', sans-serif;">Vehicles</div>
+  </div>
+
+  <!-- Stat 3 -->
+  <div class="text-center p-6 sm:p-8 md:p-10 bg-blue-100 rounded-lg hover:-translate-y-1 hover:shadow-lg transition-transform sm:col-span-2 lg:col-span-1">
+    <div class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl text-red-500 font-bold text-primary" style="font-family: 'Playfair Display', serif;">10+</div>
+    <div class="text-sm sm:text-base md:text-lg lg:text-xl text-gray-600 font-semibold" style="font-family: 'Inter', sans-serif;">Years Experience</div>
+  </div>
+</div>
+
+</section>
+
+<!-- How It Works Section -->
+<section id="how-it-works" class="py-12 sm:py-16 md:py-20 lg:py-24 bg-gray-50">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+        <h2 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-gray-800 text-center mb-4 sm:mb-6">How It Works</h2>
+        <p class="text-sm sm:text-base md:text-lg lg:text-xl text-red-600 max-w-2xl mx-auto mb-8 sm:mb-10 md:mb-12 lg:mb-16 text-center font-semibold px-4">Rent a car in just 4 simple steps</p>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 how-it-works-grid">
+            <div class="bg-white rounded-xl p-6 sm:p-8 shadow-md h-full hover:-translate-y-1 hover:shadow-lg transition-transform">
+                <div class="w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
+                    <i class="fas fa-id-card text-primary text-lg sm:text-xl md:text-2xl lg:text-3xl"></i>
+                </div>
+                <h3 class="font-bold text-sm sm:text-base md:text-lg lg:text-xl mb-3 sm:mb-4 text-center">1. Choose Your Car</h3>
+                <p class="text-gray-600 text-xs sm:text-sm md:text-base lg:text-lg text-center">Select from our wide range of vehicles</p>
+            </div>
+            
+            <div class="bg-white rounded-xl p-6 sm:p-8 shadow-md h-full hover:-translate-y-1 hover:shadow-lg transition-transform">
+                <div class="w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
+                    <i class="fas fa-car text-primary text-lg sm:text-xl md:text-2xl lg:text-3xl"></i>
+                </div>
+                <h3 class="font-bold text-sm sm:text-base md:text-lg lg:text-xl mb-3 sm:mb-4 text-center">2. Get Verified</h3>
+                <p class="text-gray-600 text-xs sm:text-sm md:text-base lg:text-lg text-center">Complete quick verification to rent a car</p>
+            </div>
+            
+            <div class="bg-white rounded-xl p-6 sm:p-8 shadow-md h-full hover:-translate-y-1 hover:shadow-lg transition-transform">
+                <div class="w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
+                    <i class="fas fa-map-marker-alt text-primary text-lg sm:text-xl md:text-2xl lg:text-3xl"></i>
+                </div>
+                <h3 class="font-bold text-sm sm:text-base md:text-lg lg:text-xl mb-3 sm:mb-4 text-center">3. Pick Up & Drive</h3>
+                <p class="text-gray-600 text-xs sm:text-sm md:text-base lg:text-lg text-center">Collect your car and enjoy the journey</p>
+            </div>
+            
+            <div class="bg-white rounded-xl p-6 sm:p-8 shadow-md h-full hover:-translate-y-1 hover:shadow-lg transition-transform">
+                <div class="w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
+                    <i class="fas fa-hand-holding-heart text-primary text-lg sm:text-xl md:text-2xl lg:text-3xl"></i>
+                </div>
+                <h3 class="font-bold text-sm sm:text-base md:text-lg lg:text-xl mb-3 sm:mb-4 text-center">4. Return</h3>
+                <p class="text-gray-600 text-xs sm:text-sm md:text-base lg:text-lg text-center">Drop off the car when you're done</p>
+            </div>
+        </div>
+    </div>
+    <div class="flex justify-center mt-8">
+      <button class="bg-red-600 text-white px-4 sm:px-6 py-2 sm:py-3 rounded-lg hover:bg-red-700 transition text-center text-sm sm:text-base md:text-lg font-semibold shadow-md">Get Started</button>
+    </div>
+</section>
+
+<!-- Testimonials Section -->
+<section id="testimonials" class="py-16 md:py-24 bg-white">
+    <div class="container mx-auto px-4">
+        <h2 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-gray-800 text-center mb-6">Customer Testimonials</h2>
+        <p class="text-sm sm:text-base md:text-lg lg:text-xl text-red-600 font-semibold max-w-2xl mx-auto mb-10 md:mb-16 text-center">What our customers say about their experience</p>
+        
+        <div class="relative overflow-hidden w-full">
+            <div class="flex transition-transform duration-500 ease-in-out" id="testimonial-slides">
+                <div class="min-w-full">
+                    <div class="bg-white rounded-xl overflow-hidden shadow-lg mx-4">
+                        <div class="grid grid-cols-1 md:grid-cols-3 testimonial-grid">
+                            <div class="md:col-span-1">
+                                <img src="assets/images/maruti.jpeg" alt="Maruti 800" class="w-full h-full object-cover" />
+                            </div>
+                            <div class="md:col-span-2 p-8">
+                                <div class="flex mb-6">
+                                    <i class="fas fa-star text-yellow-400 text-xl"></i>
+                                    <i class="fas fa-star text-yellow-400 text-xl"></i>
+                                    <i class="fas fa-star text-yellow-400 text-xl"></i>
+                                    <i class="fas fa-star text-yellow-400 text-xl"></i>
+                                    <i class="fas fa-star text-yellow-400 text-xl"></i>
+                                </div>
+                                <h3 class="font-bold text-lg sm:text-xl md:text-2xl mb-4">Maruti 800</h3>
+                                <h4 class="text-gray-600 mb-6 text-sm sm:text-base md:text-lg">Ramanaa</h4>
+                                <p class="text-gray-700 mb-8 text-sm sm:text-base md:text-lg">
+                                    "The car offers a smooth and reliable ride with good fuel efficiency. The interior is well-designed, and the controls are user-friendly. Performance is reliable, making it a great choice for daily use."
+                                </p>
+                                <div class="flex items-center">
+                                    <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mr-4">
+                                        <i class="fas fa-user text-gray-500 text-xl"></i>
+                                    </div>
+                                    <span class="text-base text-gray-500">Verified Customer</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="min-w-full">
+                    <div class="bg-white rounded-xl overflow-hidden shadow-lg mx-4">
+                        <div class="grid grid-cols-1 md:grid-cols-3 testimonial-grid">
+                            <div class="md:col-span-1">
+                                <img src="assets/images/honda.jpeg" alt="Honda City" class="w-full h-full object-cover" />
+                            </div>
+                            <div class="md:col-span-2 p-8">
+                                <div class="flex mb-6">
+                                    <i class="fas fa-star text-yellow-400 text-xl"></i>
+                                    <i class="fas fa-star text-yellow-400 text-xl"></i>
+                                    <i class="fas fa-star text-yellow-400 text-xl"></i>
+                                    <i class="fas fa-star text-yellow-400 text-xl"></i>
+                                    <i class="fas fa-star-half-alt text-yellow-400 text-xl"></i>
+                                </div>
+                                <h3 class="font-bold text-lg sm:text-xl md:text-2xl mb-4">Honda City</h3>
+                                <h4 class="text-gray-600 mb-6 text-sm sm:text-base md:text-lg">Gogul</h4>
+                                <p class="text-gray-700 mb-8 text-sm sm:text-base md:text-lg">
+                                    "Excellent comfort with outstanding performance. The spacious interior and smooth handling make every journey enjoyable. Highly recommended for both city driving and long trips."
+                                </p>
+                                <div class="flex items-center">
+                                    <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mr-4">
+                                        <i class="fas fa-user text-gray-500 text-xl"></i>
+                                    </div>
+                                    <span class="text-base text-gray-500">Verified Customer</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="min-w-full">
+                    <div class="bg-white rounded-xl overflow-hidden shadow-lg mx-4">
+                        <div class="grid grid-cols-1 md:grid-cols-3 testimonial-grid">
+                            <div class="md:col-span-1">
+                                <img src="assets/images/hyundai.jpeg" alt="Hyundai i20" class="w-full h-full object-cover" />
+                            </div>
+                            <div class="md:col-span-2 p-8">
+                                <div class="flex mb-6">
+                                    <i class="fas fa-star text-yellow-400 text-xl"></i>
+                                    <i class="fas fa-star text-yellow-400 text-xl"></i>
+                                    <i class="fas fa-star text-yellow-400 text-xl"></i>
+                                    <i class="fas fa-star text-yellow-400 text-xl"></i>
+                                    <i class="fas fa-star text-yellow-400 text-xl"></i>
+                                </div>
+                                <h3 class="font-bold text-lg sm:text-xl md:text-2xl mb-4">Hyundai i20</h3>
+                                <h4 class="text-gray-600 mb-6 text-sm sm:text-base md:text-lg">Karthik</h4>
+                                <p class="text-gray-700 mb-8 text-sm sm:text-base md:text-lg">
+                                    "Compact yet spacious with great mileage. The features are modern and intuitive. Car Rento made renting this vehicle a breeze - will definitely use their services again!"
+                                </p>
+                                <div class="flex items-center">
+                                    <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mr-4">
+                                        <i class="fas fa-user text-gray-500 text-xl"></i>
+                                    </div>
+                                    <span class="text-base text-gray-500">Verified Customer</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="min-w-full">
+                    <div class="bg-white rounded-xl overflow-hidden shadow-lg mx-4">
+                        <div class="grid grid-cols-1 md:grid-cols-3 testimonial-grid">
+                            <div class="md:col-span-1">
+                                <img src="assets/images/innova.jpeg" alt="Toyota Innova" class="w-full h-full object-cover" />
+                            </div>
+                            <div class="md:col-span-2 p-8">
+                                <div class="flex mb-6">
+                                    <i class="fas fa-star text-yellow-400 text-xl"></i>
+                                    <i class="fas fa-star text-yellow-400 text-xl"></i>
+                                    <i class="fas fa-star text-yellow-400 text-xl"></i>
+                                    <i class="fas fa-star text-yellow-400 text-xl"></i>
+                                    <i class="fas fa-star text-yellow-400 text-xl"></i>
+                                </div>
+                                <h3 class="font-bold text-lg sm:text-xl md:text-2xl mb-4">Toyota Innova</h3>
+                                <h4 class="text-gray-600 mb-6 text-sm sm:text-base md:text-lg">Priya</h4>
+                                <p class="text-gray-700 mb-8 text-sm sm:text-base md:text-lg">
+                                    "Perfect for our family vacation! Spacious, comfortable, and handled mountain roads beautifully. The rental process was seamless and the staff was very helpful."
+                                </p>
+                                <div class="flex items-center">
+                                    <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mr-4">
+                                        <i class="fas fa-user text-gray-500 text-xl"></i>
+                                    </div>
+                                    <span class="text-base text-gray-500">Verified Customer</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="min-w-full">
+                    <div class="bg-white rounded-xl overflow-hidden shadow-lg mx-4">
+                        <div class="grid grid-cols-1 md:grid-cols-3 testimonial-grid">
+                            <div class="md:col-span-1">
+                                <img src="assets/images/swift.jpeg" alt="Swift Dzire" class="w-full h-full object-cover" />
+                            </div>
+                            <div class="md:col-span-2 p-8">
+                                <div class="flex mb-6">
+                                    <i class="fas fa-star text-yellow-400 text-xl"></i>
+                                    <i class="fas fa-star text-yellow-400 text-xl"></i>
+                                    <i class="fas fa-star text-yellow-400 text-xl"></i>
+                                    <i class="fas fa-star text-yellow-400 text-xl"></i>
+                                    <i class="fas fa-star text-yellow-400 text-xl"></i>
+                                </div>
+                                <h3 class="font-bold text-lg sm:text-xl md:text-2xl mb-4">Swift Dzire</h3>
+                                <h4 class="text-gray-600 mb-6 text-sm sm:text-base md:text-lg">Arun</h4>
+                                <p class="text-gray-700 mb-8 text-sm sm:text-base md:text-lg">
+                                    "Great fuel efficiency and comfortable ride. Perfect for city commuting. The pickup and drop process was quick and hassle-free. Will definitely rent again!"
+                                </p>
+                                <div class="flex items-center">
+                                    <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mr-4">
+                                        <i class="fas fa-user text-gray-500 text-xl"></i>
+                                    </div>
+                                    <span class="text-base text-gray-500">Verified Customer</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex justify-center mt-10">
+                <button class="w-3 h-3 rounded-full bg-gray-200 mx-1 transition-all duration-300 testimonial-indicator active:bg-primary active:w-8 active:rounded-lg bg-primary w-8 rounded-lg" aria-label="Go to slide 1"></button>
+                <button class="w-3 h-3 rounded-full bg-gray-200 mx-1 transition-all duration-300 testimonial-indicator" aria-label="Go to slide 2"></button>
+                <button class="w-3 h-3 rounded-full bg-gray-200 mx-1 transition-all duration-300 testimonial-indicator" aria-label="Go to slide 3"></button>
+                <button class="w-3 h-3 rounded-full bg-gray-200 mx-1 transition-all duration-300 testimonial-indicator" aria-label="Go to slide 4"></button>
+                <button class="w-3 h-3 rounded-full bg-gray-200 mx-1 transition-all duration-300 testimonial-indicator" aria-label="Go to slide 5"></button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Contact Section -->
+<section id="contact" class="py-16 md:py-24 bg-gray-50">
+    <div class="container mx-auto px-4">
+        <h2 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-gray-800 text-center mb-6">Contact Us</h2>
+        <p class="text-sm sm:text-base md:text-lg lg:text-xl font-semibold text-red-600 max-w-2xl mx-auto mb-10 md:mb-16 text-center">Have questions? Get in touch with our team</p>
+        
+        <div class="max-w-4xl mx-auto grid md:grid-cols-2 gap-10 contact-grid">
+            <div class="bg-white rounded-xl p-8 md:p-10 shadow-lg border border-gray-100">
+                <h3 class="text-lg sm:text-xl md:text-2xl font-bold text-gray-800 mb-6 pb-4 border-b border-gray-100">Send us a message</h3>
+                <form class="space-y-5" id="contactForm" (ngSubmit)="onSubmit()" #contactForm="ngForm">
+                    <!-- Honeypot field for bot detection -->
+                    <div style="display:none;">
+                        <label for="website">Website</label>
+                        <input type="text" id="website" name="website" [(ngModel)]="formData.website" autocomplete="off" tabindex="-1" />
+                    </div>
+                    <div>
+                        <label for="nameInput" class="block text-gray-700 text-base font-medium mb-2">Your Name<span class="text-red-600">*</span></label>
+                        <input 
+                            type="text" 
+                            id="nameInput"
+                            name="name"
+                            [(ngModel)]="formData.name"
+                            [placeholder]="namePlaceholder"
+                            (focus)="clearPlaceholder('name')"
+                            (blur)="restorePlaceholder('name')"
+                            (keydown.tab)="validateNameTab($event)"
+                            (keydown.enter)="validateNameTab($event)"
+                            class="w-full bg-white border border-gray-200 rounded-lg px-4 py-3 text-base focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/30 transition-all"
+                            [class.border-red-500]="nameInvalid && formData.name !== ''"
+                            required
+                            minlength="2"
+                            #nameField="ngModel"
+                        />
+                        <span *ngIf="nameInvalid && formData.name !== ''" class="text-red-500 text-sm mt-1">Please enter a valid name (at least 2 characters).</span>
+                    </div>
+                
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div>
+                            <label for="emailInput" class="block text-gray-700 text-base font-medium mb-2">Email<span class="text-red-600">*</span></label>
+                            <input 
+                                type="email" 
+                                id="emailInput"
+                                name="email"
+                                [(ngModel)]="formData.email"
+                                [placeholder]="emailPlaceholder"
+                                (focus)="clearPlaceholder('email')"
+                                (blur)="restorePlaceholder('email')"
+                                (focus)="enforceNameFirst($event)"
+                                class="w-full bg-white border border-gray-200 rounded-lg px-4 py-3 text-base focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/30 transition-all"
+                                [class.border-red-500]="emailInvalid && formData.email !== ''"
+                                required
+                                email
+                                #emailField="ngModel"
+                            />
+                            <span *ngIf="showNameRequiredError" class="text-red-500 text-sm mt-1">Please fill the name first.</span>
+                            <span *ngIf="emailInvalid && formData.email !== ''" class="text-red-500 text-sm mt-1">Please enter a valid email address.</span>
+                        </div>
+                        
+                        <div>
+                            <label for="phoneInput" class="block text-gray-700 text-base font-medium mb-2">Phone<span class="text-red-600">*</span></label>
+                            <input 
+                                type="tel" 
+                                id="phoneInput"
+                                name="phone"
+                                [(ngModel)]="formData.phone"
+                                [placeholder]="phonePlaceholder"
+                                (focus)="clearPlaceholder('phone')"
+                                (blur)="restorePlaceholder('phone')"
+                                (input)="onPhoneInput($event)"
+                                (keypress)="allowOnlyNumbers($event)"
+                                (paste)="blockNonNumericPaste($event)"
+                                (focus)="enforceNameFirst($event)"
+                                class="w-full bg-white border border-gray-200 rounded-lg px-4 py-3 text-base focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/30 transition-all"
+                                [class.border-red-500]="phoneInvalid && formData.phone !== ''"
+                                required
+                                pattern="^[0-9]{10}$"
+                                maxlength="10"
+                                #phoneField="ngModel"
+                            />
+                            <span *ngIf="phoneInvalid && formData.phone !== ''" class="text-red-500 text-sm mt-1">Please enter a valid 10-digit phone number.</span>
+                        </div>
+                    </div>
+                
+                    <div>
+                        <label for="messageTextarea" class="block text-gray-700 text-base font-medium mb-2">Message<span class="text-red-600">*</span></label>
+                        <textarea 
+                            id="messageTextarea"
+                            name="message"
+                            [(ngModel)]="formData.message"
+                            placeholder="How can we help you?" 
+                            class="w-full h-40 bg-white border border-gray-200 rounded-lg px-4 py-3 text-base focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/30 resize-none transition-all"
+                            [class.border-red-500]="messageInvalid && formData.message !== ''"
+                            required
+                            minlength="10"
+                            maxlength="500"
+                            #messageField="ngModel"
+                            (input)="updateWordCount()"
+                        ></textarea>
+                        <div class="flex justify-between items-center mt-1">
+                            <span *ngIf="messageInvalid && formData.message !== ''" class="text-red-500 text-sm">Please enter a message (at least 10 characters).</span>
+                            <p id="wordCount" class="text-sm text-gray-500">{{ wordCount }}/500 characters</p>
+                        </div>
+                    </div>
+                
+                    <button 
+                        type="submit" 
+                        id="submitButton"
+                        class="w-full font-medium py-3 px-6 rounded-lg transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-red-400 focus:ring-opacity-50"
+                        [class]="isFormValid ? 'bg-red-500 hover:bg-red-600 text-white transform hover:-translate-y-0.5 shadow-md hover:shadow-lg' : 'bg-gray-400 text-gray-700 cursor-not-allowed'"
+                        [disabled]="!isFormValid || isSubmitting"
+                    >
+                        <span class="flex items-center justify-center">
+                            <i class="fas fa-paper-plane mr-2"></i> 
+                            {{ isSubmitting ? 'SENDING...' : 'SEND MESSAGE' }}
+                        </span>
+                    </button>
+                </form>
+                
+
+            </div>
+            <div class="relative" >
+                <img src="assets/images/contactus.jpg" alt="contact image" class="w-full h-full object-cover rounded-lg shadow-lg" />
+                <!-- Draggable Chatbot: default bottom left, user can move, persists in sessionStorage -->
+                <div
+                  id="chatbot-draggable"
+                  class="absolute z-40 flex flex-col items-start"
+                  [ngStyle]="{
+                    left: chatbotPosition.left + 'px',
+                    top: chatbotPosition.top !== null ? chatbotPosition.top + 'px' : '',
+                    bottom: chatbotPosition.bottom !== null ? chatbotPosition.bottom : '',
+                    right: chatbotPosition.right !== null ? chatbotPosition.right + 'px' : ''
+                  }"
+                  (mousedown)="startDrag($event)"
+                  (touchstart)="startTouchDrag($event)"
+                  style="cursor: grab;"
+                >
+                  <app-chatbot></app-chatbot>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Toast Popup -->
+    <div 
+        *ngIf="showSuccessToast" 
+        class="fixed top-4 right-4 z-50 max-w-sm w-full mx-4 sm:mx-0 transform transition-all duration-500 ease-in-out"
+        [class.translate-x-0]="showSuccessToast"
+        [class.translate-x-full]="!showSuccessToast"
+        role="alert"
+        aria-live="polite"
+        aria-atomic="true"
+    >
+        <div class="bg-blue-500 text-white px-6 py-4 rounded-lg shadow-xl border border-green-400 flex items-start space-x-3">
+            <div class="flex-shrink-0 mt-0.5">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                </svg>
+            </div>
+            <div class="flex-1 min-w-0">
+                <h4 class="text-sm font-semibold">Success!</h4>
+                <p class="text-sm text-green-100 mt-1">Form submitted successfully! You will be contacted shortly.</p>
+            </div>
+            <button 
+                type="button" 
+                class="flex-shrink-0 ml-4 text-green-200 hover:text-white focus:outline-none focus:text-white transition-colors duration-200"
+                (click)="dismissToast()"
+                aria-label="Close notification"
+            >
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path>
+                </svg>
+            </button>
+        </div>
+    </div>
+    <!-- Success Toast Popup for Search -->
+    <div *ngIf="showSearchSuccessToast" class="fixed top-4 right-4 z-50 max-w-sm w-full mx-4 sm:mx-0 transform transition-all duration-500 ease-in-out"
+      [class.translate-x-0]="showSearchSuccessToast"
+      [class.translate-x-full]="!showSearchSuccessToast"
+      role="alert"
+      aria-live="polite"
+      aria-atomic="true">
+      <div class="bg-green-500 text-white px-6 py-4 rounded-lg shadow-xl border border-green-400 flex items-start space-x-3">
+        <div class="flex-shrink-0 mt-0.5">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+          </svg>
+        </div>
+        <div class="flex-1 min-w-0">
+          <h4 class="text-sm font-semibold">Success!</h4>
+          <p class="text-sm text-green-100 mt-1">Search submitted! Redirecting to car listing...</p>
+        </div>
+      </div>
+    </div>
+</section>
+
+<!-- Floating Action Buttons -->
+<div class="fixed right-2 sm:right-4 bottom-2 sm:bottom-4 lg:right-8 lg:top-1/2 lg:-translate-y-1/2 flex flex-col items-center z-40 gap-1 sm:gap-1.5">
+    <!-- Main Book Now Button - Larger with more prominent float -->
+    <a (click)="goToCarListingButton()" class="bg-red-500 w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 rounded-full bg-primary text-white flex items-center justify-center text-lg sm:text-xl md:text-2xl shadow-md hover:bg-secondary hover:scale-110 transition-all animate-float-primary" title="Book Now">
+        <i class="fas fa-car"></i>
+    </a>
+    
+    <!-- WhatsApp Button -->
+    <a href="https://web.whatsapp.com/" class="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-full bg-[#25D366] text-white flex items-center justify-center shadow-md hover:-translate-y-1 transition-transform text-base sm:text-lg md:text-xl animate-float-secondary" title="WhatsApp" target="_blank">
+        <i class="fab fa-whatsapp"></i>
+    </a>
+    
+    <!-- Facebook Button -->
+    <a href="https://www.facebook.com/login.php/" class="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-full bg-[#3b5998] text-white flex items-center justify-center shadow-md hover:-translate-y-1 transition-transform text-base sm:text-lg md:text-xl animate-float-tertiary" title="Facebook" target="_blank">
+        <i class="fab fa-facebook-f"></i>
+    </a>
+    
+    <!-- Instagram Button -->
+    <a href="https://www.instagram.com/accounts/login/" class="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-full text-white flex items-center justify-center shadow-md hover:-translate-y-1 transition-transform text-base sm:text-lg md:text-xl animate-float-quaternary" title="Instagram" target="_blank" style="background: linear-gradient(45deg, #405de6, #5851db, #833ab4, #c13584, #e1306c, #fd1d1d);">
+        <i class="fab fa-instagram"></i>
+    </a>
+</div>
+
+
+
+
+<app-footer></app-footer>

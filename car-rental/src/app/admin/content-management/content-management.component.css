@@ -1,0 +1,20 @@
+/* Most styles are now handled by Tailwind CSS utility classes. 
+   Only keep unique effects not achievable with Tailwind. */
+
+/* Example: If you want a special card hover shadow not in Tailwind, keep it. Otherwise, remove. */
+
+/* Remove .sidebar-item, .sidebar-item.active, .preview-container, .testimonial-card, .footer-preview, etc., as these can be replaced by Tailwind classes. */
+
+.card-hover {
+  /* If you want a custom shadow on hover beyond Tailwind's shadow-lg, keep this. Otherwise, use Tailwind's hover:shadow-xl. */
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+.card-hover:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+}
+
+/* If you have a unique animation or effect not in Tailwind, keep it here. Otherwise, use Tailwind's animate-*, transition-*, etc. */
+
+/* Remove everything else. */

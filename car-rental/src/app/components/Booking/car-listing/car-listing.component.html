@@ -1,0 +1,414 @@
+
+
+<div class="bg-gray-100 font-sans min-h-screen" style="padding-top:4.5rem">
+
+<header class="bg-white shadow-md fixed top-0 left-0 w-full z-50">
+  <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <!-- Search Info Bar -->
+    <div class="flex flex-col sm:flex-row justify-between items-center h-auto sm:h-16 gap-3 sm:gap-0 py-2 sm:py-0">
+      <!-- Logo with Car Icon -->
+      <div class="flex items-center mb-2 sm:mb-0">
+        <a href="#home" (click)="navigateToSection('home')" class="flex items-center text-2xl sm:text-3xl font-bold cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 sm:h-8 sm:w-8 mr-1 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+          </svg>
+          <span class="text-red-500">Car <span class="text-blue-700">Rento</span></span>
+        </a>
+      </div>
+
+      <!-- Centered, Improved Search Info -->
+      <div class="flex-1 flex justify-center w-full sm:w-auto mb-2 sm:mb-0">
+        <div class="flex flex-wrap gap-2 sm:gap-3 items-center text-xs sm:text-sm bg-gradient-to-r from-blue-50 to-indigo-50 px-3 sm:px-4 py-2 sm:py-3 border border-blue-200 shadow-sm rounded-lg w-full sm:w-auto justify-center backdrop-blur-sm">
+          <!-- Drop City -->
+          <div class="flex items-center gap-1 sm:gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 sm:h-4 sm:w-4 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span class="font-semibold text-gray-700 hidden xs:inline">Drop:</span>
+            <input type="text" [(ngModel)]="searchDropCity" (blur)="saveDropCity()" placeholder="Drop city" class="border-b border-gray-300 focus:border-blue-500 outline-none px-1 py-0.5 bg-transparent text-blue-700 w-20 sm:w-24 text-center placeholder-gray-400" />
+          </div>
+          
+          <!-- Divider -->
+          <div class="hidden sm:block w-px h-4 bg-gray-300"></div>
+          
+          <!-- Pickup Date -->
+          <div class="flex items-center gap-1 sm:gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 sm:h-4 sm:w-4 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <span class="font-semibold text-gray-700 hidden xs:inline">Pickup:</span>
+            <div class="relative flex items-center">
+              <input type="date" [(ngModel)]="searchStartDate" [min]="minPickupDate" [max]="maxPickupDate" (change)="onPickupDateChange()" class="border-b border-gray-300 focus:border-green-500 outline-none px-1 py-0.5 bg-transparent text-green-700 w-20 sm:w-24 text-center" />
+              <button *ngIf="pickupDateChanged" class="ml-1 text-xs text-green-600 hover:text-green-700 hover:underline" (click)="savePickupDate()">✓</button>
+              <button *ngIf="pickupDateChanged" class="ml-1 text-xs text-gray-500 hover:text-gray-700 hover:underline" (click)="cancelPickupDateEdit()">✕</button>
+            </div>
+          </div>
+          
+          <!-- Divider -->
+          <div class="hidden sm:block w-px h-4 bg-gray-300"></div>
+          
+          <!-- Drop Date -->
+          <div class="flex items-center gap-1 sm:gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 sm:h-4 sm:w-4 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <span class="font-semibold text-gray-700 hidden xs:inline">Drop:</span>
+            <div class="relative flex items-center">
+              <input type="date" [(ngModel)]="searchEndDate" [min]="minDropDate" [max]="maxDropDate" (change)="onDropDateChange()" class="border-b border-gray-300 focus:border-red-500 outline-none px-1 py-0.5 bg-transparent text-red-700 w-20 sm:w-24 text-center" />
+              <button *ngIf="dropDateChanged" class="ml-1 text-xs text-red-600 hover:text-red-700 hover:underline" (click)="saveDropDate()">✓</button>
+              <button *ngIf="dropDateChanged" class="ml-1 text-xs text-gray-500 hover:text-gray-700 hover:underline" (click)="cancelDropDateEdit()">✕</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Error Message -->
+      <div *ngIf="dateRangeInvalid" class="text-xs text-red-600 text-center mt-1 bg-red-50 px-2 py-1 rounded border border-red-200">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 inline mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+        Drop date must be after pickup date
+      </div>
+
+      <!-- Hamburger & Login Icon for Small Screens -->
+      <div class="flex items-center w-full sm:w-auto justify-end gap-2">
+        <!-- Hamburger for Filters (mobile only) -->
+        <button class="sm:hidden flex items-center justify-center p-2 rounded-md text-gray-700 hover:text-red-500 hover:bg-gray-100 focus:outline-none border border-gray-300 bg-white shadow-sm" (click)="showFiltersMobile = !showFiltersMobile" aria-label="Open Filters">
+          <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <!-- Login/Account Button/Icon Responsive -->
+        <ng-container *ngIf="isUserSession; else showLoginResponsive">
+          <!-- Desktop: Button, Mobile: Icon -->
+          <div class="relative">
+            <button (click)="toggleAccountDropdown()"
+              class="hidden sm:flex items-center px-4 py-2 text-gray-700 font-medium hover:bg-blue-100 rounded-full transition-colors border border-gray-300 cursor-pointer focus:outline-none shadow-sm">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A13.937 13.937 0 0112 15c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              <span>{{ accountDisplayName }}</span>
+              <svg class="ml-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            <button (click)="toggleAccountDropdown()"
+              class="sm:hidden flex items-center justify-center w-10 h-10 rounded-full border border-gray-300 bg-white text-blue-600 hover:bg-blue-100 focus:outline-none shadow-sm">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A13.937 13.937 0 0112 15c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </button>
+            <div *ngIf="isAccountDropdownOpen" class="absolute right-0 mt-2 w-56 bg-white border border-gray-200 rounded-lg shadow-lg py-2 z-50">
+              <div class="px-4 py-2 text-xs text-gray-500 border-b border-gray-100">
+                <span *ngIf="userEmail">{{ userEmail }}</span>
+              </div>
+              <a class="block px-4 py-2 text-gray-700 hover:bg-gray-100" routerLink="/user-dashboard" (click)="closeAccountDropdown()">Profile</a>
+              <a class="block px-4 py-2 text-gray-700 hover:bg-gray-100" (click)="openLogoutConfirm()">Logout</a>
+            </div>
+          </div>
+        </ng-container>
+        <ng-template #showLoginResponsive>
+          <!-- Desktop: Button, Mobile: Icon -->
+          <button (click)="onLoginClick()"
+            class="hidden sm:flex items-center px-4 py-2 text-gray-700 font-medium hover:bg-red-100 rounded-full transition-colors border border-gray-300 cursor-pointer shadow-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+            </svg>
+            Login/Signup
+          </button>
+          <button (click)="onLoginClick()"
+            class="sm:hidden flex items-center justify-center w-10 h-10 rounded-full border border-gray-300 bg-white text-red-500 hover:bg-red-100 focus:outline-none shadow-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+            </svg>
+          </button>
+        </ng-template>
+      </div>
+      </div>
+  </nav>
+</header>
+  <div class="container mx-auto px-2 sm:px-4 py-4 sm:py-6 flex flex-col md:flex-row mt-2 sm:mt-4 gap-4">
+    <a href="/home" class="absolute top-16 left-1 md:top-20 md:left-4 z-30 flex items-center group text-gray-700 text-sm sm:text-base md:text-lg shadow bg-white/90 rounded-full px-2 sm:px-3 py-1 border border-red-200 hover:bg-red-500 hover:text-white hover:scale-105 transition-all duration-200">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 mr-1 text-red-500 group-hover:text-white transition-all duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+      </svg>
+      <span class="tracking-wide">Back</span>
+    </a>
+
+    <!-- Filters Sidebar (desktop) -->
+    <div class="hidden md:block w-full md:w-64 bg-white shadow-lg p-2 sm:p-4 mb-4 md:mb-0 md:mr-6 sticky top-20 h-auto md:h-[calc(100vh-100px)] overflow-y-auto rounded-lg">
+      <ng-container *ngTemplateOutlet="filtersContent"></ng-container>
+    </div>
+    <!-- Filters Drawer (mobile) -->
+    <div *ngIf="showFiltersMobile" class="fixed inset-0 z-50 flex">
+      <div class="bg-black bg-opacity-40 w-full h-full" (click)="showFiltersMobile = false"></div>
+      <div class="bg-white w-80 max-w-full h-full shadow-lg p-4 overflow-y-auto relative animate-slide-in-right">
+        <button class="absolute top-2 right-2 text-gray-500 hover:text-red-500 text-2xl" (click)="showFiltersMobile = false" aria-label="Close Filters">&times;</button>
+        <ng-container *ngTemplateOutlet="filtersContent"></ng-container>
+      </div>
+    </div>
+    <ng-template #filtersContent>
+      <div class="mb-8">
+        <!-- ...existing filter sidebar content (copy from above, unchanged)... -->
+        <h2 class="text-lg font-semibold mb-4">FILTERS</h2>
+        <!-- Search Bar -->
+        <div class="mb-6">
+          <h3 class="font-medium mb-2">SEARCH</h3>
+          <input type="text" [(ngModel)]="searchTerm" (ngModelChange)="filterAndRenderCars()" 
+                 placeholder="Search by name or type" 
+                 class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-red-600">
+        </div>
+        <div class="mb-6">
+          <h3 class="font-medium mb-2">CAR TYPE</h3>
+          <p class="text-gray-500 text-sm mb-2">filter by car type</p>
+          <div class="space-y-1">
+            <label class="flex items-center cursor-pointer py-1 hover:bg-gray-100">
+              <input type="checkbox" [checked]="selectedTypes.includes('SUV')" 
+                     (change)="toggleTypeFilter('SUV')" class="mr-2 accent-red-600">
+              <span>SUV</span>
+            </label>
+            <label class="flex items-center cursor-pointer py-1 hover:bg-gray-100">
+              <input type="checkbox" [checked]="selectedTypes.includes('Sedan')" 
+                     (change)="toggleTypeFilter('Sedan')" class="mr-2 accent-red-600">
+              <span>Sedan</span>
+            </label>
+            <label class="flex items-center cursor-pointer py-1 hover:bg-gray-100">
+              <input type="checkbox" [checked]="selectedTypes.includes('Hatch back')" 
+                     (change)="toggleTypeFilter('Hatch back')" class="mr-2 accent-red-600">
+              <span>Hatch back</span>
+            </label>
+          </div>
+        </div>
+        <div class="mb-6">
+          <h3 class="font-medium mb-2">SEATS</h3>
+          <div class="space-y-1">
+            <label class="flex items-center cursor-pointer py-1 hover:bg-gray-100">
+              <input type="checkbox" [checked]="selectedSeats.includes(4)" 
+                     (change)="toggleSeatFilter(4)" class="mr-2 accent-red-600">
+              <span>4 seater</span>
+            </label>
+            <label class="flex items-center cursor-pointer py-1 hover:bg-gray-100">
+              <input type="checkbox" [checked]="selectedSeats.includes(7)" 
+                     (change)="toggleSeatFilter(7)" class="mr-2 accent-red-600">
+              <span>7 seater</span>
+            </label>
+            <label class="flex items-center cursor-pointer py-1 hover:bg-gray-100">
+              <input type="checkbox" [checked]="selectedSeats.includes(11)" 
+                     (change)="toggleSeatFilter(11)" class="mr-2 accent-red-600">
+              <span>11 seater</span>
+            </label>
+          </div>
+        </div>
+        <div class="mb-6">
+          <h3 class="font-medium mb-2">FUEL TYPE</h3>
+          <div class="space-y-1">
+            <label class="flex items-center cursor-pointer py-1 hover:bg-gray-100">
+              <input type="checkbox" [checked]="selectedFuels.includes('PETROL')" 
+                     (change)="toggleFuelFilter('PETROL')" class="mr-2 accent-red-600">
+              <span>Petrol</span>
+            </label>
+            <label class="flex items-center cursor-pointer py-1 hover:bg-gray-100">
+              <input type="checkbox" [checked]="selectedFuels.includes('DIESEL')" 
+                     (change)="toggleFuelFilter('DIESEL')" class="mr-2 accent-red-600">
+              <span>Diesel</span>
+            </label>
+          </div>
+        </div>
+        <div class="mb-6">
+          <h3 class="font-medium mb-2">BRAND</h3>
+          <div class="space-y-1">
+            <label class="flex items-center cursor-pointer py-1 hover:bg-gray-100">
+              <input type="checkbox" [checked]="selectedBrands.includes('Toyota')" 
+                     (change)="toggleBrandFilter('Toyota')" class="mr-2 accent-red-600">
+              <span>Toyota</span>
+            </label>
+            <label class="flex items-center cursor-pointer py-1 hover:bg-gray-100">
+              <input type="checkbox" [checked]="selectedBrands.includes('Honda')" 
+                     (change)="toggleBrandFilter('Honda')" class="mr-2 accent-red-600">
+              <span>Honda</span>
+            </label>
+            <label class="flex items-center cursor-pointer py-1 hover:bg-gray-100">
+              <input type="checkbox" [checked]="selectedBrands.includes('Maruti')" 
+                     (change)="toggleBrandFilter('Maruti')" class="mr-2 accent-red-600">
+              <span>Maruti</span>
+            </label>
+            <label class="flex items-center cursor-pointer py-1 hover:bg-gray-100">
+              <input type="checkbox" [checked]="selectedBrands.includes('Hyundai')" 
+                     (change)="toggleBrandFilter('Hyundai')" class="mr-2 accent-red-600">
+              <span>Hyundai</span>
+            </label>
+            <label class="flex items-center cursor-pointer py-1 hover:bg-gray-100">
+              <input type="checkbox" [checked]="selectedBrands.includes('Mahindra')" 
+                     (change)="toggleBrandFilter('Mahindra')" class="mr-2 accent-red-600">
+              <span>Mahindra</span>
+            </label>
+            <label class="flex items-center cursor-pointer py-1 hover:bg-gray-100">
+              <input type="checkbox" [checked]="selectedBrands.includes('Tata')" 
+                     (change)="toggleBrandFilter('Tata')" class="mr-2 accent-red-600">
+              <span>Tata</span>
+            </label>
+            <label class="flex items-center cursor-pointer py-1 hover:bg-gray-100">
+              <input type="checkbox" [checked]="selectedBrands.includes('Kia')" 
+                     (change)="toggleBrandFilter('Kia')" class="mr-2 accent-red-600">
+              <span>Kia</span>
+            </label>
+          </div>
+        </div>
+        <div class="mb-6">
+          <h3 class="font-medium mb-2">AVAILABILITY</h3>
+          <div class="space-y-1">
+            <label class="flex items-center cursor-pointer py-1 hover:bg-gray-100">
+              <input type="checkbox" [checked]="selectedAvailability.includes(true)" 
+                     (change)="toggleAvailabilityFilter(true)" class="mr-2 accent-red-600">
+              <span>Available</span>
+            </label>
+            <label class="flex items-center cursor-pointer py-1 hover:bg-gray-100">
+              <input type="checkbox" [checked]="selectedAvailability.includes(false)" 
+                     (change)="toggleAvailabilityFilter(false)" class="mr-2 accent-red-600">
+              <span>Not Available</span>
+            </label>
+          </div>
+        </div>
+        <div class="mb-6">
+          <h3 class="font-medium mb-2">PRICE RANGE</h3>
+          <div class="flex items-center space-x-2 mb-2">
+            <input type="number" [(ngModel)]="minPrice" (ngModelChange)="onPriceFilterChange()" 
+                   placeholder="Min" class="w-1/2 border border-gray-300 rounded px-2 py-1">
+            <span>-</span>
+            <input type="number" [(ngModel)]="maxPrice" (ngModelChange)="onPriceFilterChange()" 
+                   placeholder="Max" class="w-1/2 border border-gray-300 rounded px-2 py-1">
+          </div>
+        </div>
+        <button (click)="resetAllFilters()" class="w-full bg-gray-200 text-gray-700 py-2 rounded hover:bg-gray-300 transition">
+          Reset Filters
+        </button>
+      </div>
+    </ng-template>
+
+    <!-- Main Content -->
+    <div class="flex-1 w-full">
+      <!-- Sort Section -->
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 sm:mb-6 bg-white p-2 sm:p-4 rounded-lg shadow">
+        <div class="mb-4 md:mb-0">
+          <h2 class="text-xl font-bold text-gray-800">SORT BY</h2>
+          <div class="relative inline-block mt-2">
+            <select [(ngModel)]="sortOption" (ngModelChange)="onSortChange()" 
+                    class="appearance-none bg-white border border-gray-300 rounded px-4 py-2 pr-8 leading-tight focus:outline-none focus:ring-2 focus:ring-red-600">
+              <option value="default">Default</option>
+              <option value="price-low">Price: Low to High</option>
+              <option value="price-high">Price: High to Low</option>
+            </select>
+            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+              <i class="fas fa-chevron-down"></i>
+            </div>
+          </div>
+        </div>
+        <p class="text-gray-600">
+          {{ filteredCars.length === allCars.length ? 'showing all cars' : 'showing ' + filteredCars.length + ' cars' }}
+        </p>
+      </div>
+      
+      <!-- Car Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+        <div *ngFor="let car of displayedCars" class="bg-white rounded-lg shadow-md overflow-hidden transition-all hover:-translate-y-1 hover:shadow-lg flex flex-col">
+          <div class="bg-gray-200 h-40 sm:h-48 flex items-center justify-center relative">
+            <!-- Carousel arrows (to be implemented with logic) -->
+            <button class="absolute left-2 top-1/2 -translate-y-1/2 bg-white/80 rounded-full p-1 shadow hover:bg-white z-10" (click)="$event.stopPropagation(); prevImage(car)">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-700" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
+            </button>
+            <img [src]="getCurrentCarImage(car)" [alt]="car.carName" class="h-full w-full object-cover">
+            <button class="absolute right-2 top-1/2 -translate-y-1/2 bg-white/80 rounded-full p-1 shadow hover:bg-white z-10" (click)="$event.stopPropagation(); nextImage(car)">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-700" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+            </button>
+          </div>
+          <div class="p-2 sm:p-4 flex-1 flex flex-col justify-between">
+            <div class="flex justify-between items-start flex-wrap gap-2">
+              <div>
+                <h3 class="font-bold text-base sm:text-lg">{{ car.carName }}</h3>
+                <p class="text-gray-600 text-xs sm:text-sm">{{ car.carType }} • {{ car.carNumber }}</p>
+              </div>
+              <span class="bg-red-600 text-white px-2 py-1 rounded text-xs sm:text-sm">{{ car.seats }} seater</span>
+            </div>
+            <div class="mt-2 sm:mt-4 space-y-1 sm:space-y-2">
+              <div class="flex justify-between text-xs sm:text-sm">
+                <span class="text-gray-500">TRANSMISSION</span>
+                <span class="font-medium">{{ car.transmission }}</span>
+              </div>
+              <div class="flex justify-between text-xs sm:text-sm">
+                <span class="text-gray-500">FUEL TYPE</span>
+                <span class="font-medium">{{ car.fuelType }}</span>
+              </div>
+              <div class="flex justify-between text-xs sm:text-sm">
+                <span class="text-gray-500">PRICE</span>
+                <span class="font-bold text-red-600">₹{{ car.pricePerDay }}/Day</span>
+              </div>
+            </div>
+            <button
+              class="block mt-2 sm:mt-4 w-full text-center py-2 rounded transition text-xs sm:text-base"
+              [class.bg-red-600]="car.status === 'Available'" [class.text-white]="car.status === 'Available'"
+              [class.bg-gray-300]="car.status !== 'Available'" [class.text-gray-600]="car.status !== 'Available'"
+              [class.cursor-not-allowed]="car.status !== 'Available'"
+              [disabled]="car.status !== 'Available'"
+              (click)="onRentNow(car)"
+            >
+              {{ car.status === 'Available' ? 'Rent Now' : 'Not Available' }}
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Pagination -->
+      <div class="px-2 sm:px-6 py-2 sm:py-4 border-t border-gray-200 bg-gray-50 flex flex-col md:flex-row items-center justify-between text-xs sm:text-sm">
+        <div class="text-sm text-gray-500">
+            Showing <span class="font-medium">{{ getShowingFrom() }}</span> to 
+            <span class="font-medium">{{ getShowingTo() }}</span> of 
+            <span class="font-medium">{{ filteredCars.length }}</span> cars
+        </div>
+        <div class="flex space-x-2 mt-4 md:mt-0">
+            <button (click)="goToPage(currentPage - 1)" 
+                    [disabled]="currentPage === 1"
+                    class="px-3 py-1 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                Previous
+            </button>
+            
+            <button *ngFor="let page of [].constructor(totalPages); let i = index" 
+                    (click)="goToPage(i + 1)"
+                    [class.bg-red-600]="currentPage === i + 1"
+                    [class.text-white]="currentPage === i + 1"
+                    [class.text-gray-700]="currentPage !== i + 1"
+                    class="px-3 py-1 border border-gray-300 rounded-lg text-sm font-medium bg-white hover:bg-gray-50">
+                {{ i + 1 }}
+            </button>
+            
+            <button (click)="goToPage(currentPage + 1)" 
+                    [disabled]="currentPage === totalPages"
+                    class="px-3 py-1 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                Next
+            </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Logout Confirmation Modal -->
+  <div *ngIf="showLogoutConfirm" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-lg p-6 w-full max-w-sm">
+      <div class="text-center">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 mx-auto text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+        <h3 class="text-xl font-bold mt-4">Confirm Logout</h3>
+        <p class="text-gray-600 mt-2">Are you sure you want to logout?</p>
+        <div class="flex justify-center space-x-4 mt-6">
+          <button (click)="cancelLogout()" class="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-100">
+            Cancel
+          </button>
+          <button (click)="performLogout()" class="px-6 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600">
+            Logout
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

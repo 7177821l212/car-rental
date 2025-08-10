@@ -1,0 +1,18 @@
+// app/auth/admin-auth.guard.ts
+import { Injectable } from '@angular/core';
+import { CanActivate, Router, UrlTree } from '@angular/router';
+import { AuthService } from './auth.service';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class AdminAuthGuard implements CanActivate {
+  constructor(private authService: AuthService, private router: Router) {}
+
+  canActivate(): boolean | UrlTree {
+    if (this.authService.isAuthenticated() && this.authService.isAdmin()) {
+      return true;
+    }
+    return this.router.parseUrl('/login');
+  }
+}

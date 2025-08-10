@@ -1,0 +1,428 @@
+<app-toast></app-toast>
+<div class="container mx-auto px-4 py-8">
+  <h1 class="text-3xl font-bold text-gray-800 mb-6">Manage Bookings</h1>
+  
+  <!-- Filter Section -->
+  <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+    <h2 class="text-xl font-semibold text-gray-700 mb-4">Filter Bookings</h2>
+    <form [formGroup]="filterForm" class="space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="col-span-1 md:col-span-2">
+          <label class="block text-sm font-medium text-gray-700 mb-1">Time Range</label>
+          <select formControlName="timeRange" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+            <option value="all">All Bookings</option>
+            <option value="7days">Last 7 Days</option>
+            <option value="30days">Last 30 Days</option>
+            <option value="custom">Custom Range</option>
+          </select>
+        </div>
+        
+        <div *ngIf="filterForm.get('timeRange')?.value === 'custom'" class="col-span-1">
+          <label class="block text-sm font-medium text-gray-700 mb-1">Start Date</label>
+          <input type="date" formControlName="startDate" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+        </div>
+        
+        <div *ngIf="filterForm.get('timeRange')?.value === 'custom'" class="col-span-1">
+          <label class="block text-sm font-medium text-gray-700 mb-1">End Date</label>
+          <input type="date" formControlName="endDate" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+        </div>
+      </div>
+      
+      <div *ngIf="filterForm.errors && filterForm.errors['dateRange']" class="text-red-500 text-sm">
+        {{ filterForm.errors['dateRange'] }}
+      </div>
+      <div *ngIf="filterForm.errors && filterForm.errors['required']" class="text-red-500 text-sm">
+        Both dates are required for custom range.
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-4">
+        <div class="md:col-span-3"></div>
+        <div class="col-span-1 flex justify-end">
+          <input
+            type="text"
+            [value]="searchTerm"
+            (input)="onSearchInput($event)"
+            placeholder="Search by Booking ID, User ID, or Car ID..."
+            class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+          />
+        </div>
+      </div>
+    </form>
+  </div>
+  
+  <!-- Search Bar -->
+  <!-- Bookings Table -->
+  <div class="bg-white rounded-lg shadow-md overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+          <tr>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Booking ID</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">User ID</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Car ID</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Booking Date</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Payment</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Paid/Total</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200">
+          <tr *ngFor="let booking of paginatedBookings" class="hover:bg-gray-50">
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ booking.id }}</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ booking.user?.id || booking.user_id }}</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ booking.car?.id || booking.car_id }}</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ formatBookingDate(booking.created_at) }}</td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              <span [ngClass]="{
+                'bg-green-100 text-green-800': booking.status === 'confirmed',
+                'bg-blue-100 text-blue-800': booking.status === 'completed',
+                'bg-red-100 text-red-800': booking.status === 'cancelled'
+              }" class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full">
+                {{ booking.status }}
+              </span>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+              <span [ngClass]="{
+                'text-green-600': booking.payment_status === 'paid',
+                'text-yellow-600': booking.payment_status === 'pending',
+                'text-red-600': booking.payment_status === 'refunded'
+              }">{{ booking.payment_status | titlecase }}</span>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">₹{{ booking.paid_amount }}<span class="text-xs text-gray-400">/₹{{ booking.total_amount }}</span></td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+              <button (click)="viewBooking(booking)" class="text-blue-600 hover:text-blue-900 mr-3" title="View Booking Details">
+                <i class="fas fa-eye"></i>
+              </button>
+              <button (click)="editBooking(booking)" class="text-indigo-600 hover:text-indigo-900 mr-3" title="Edit Booking Details">
+                <i class="fas fa-edit"></i>
+              </button>
+                             <button (click)="confirmDelete(booking.id?.toString() || '')" class="text-red-600 hover:text-red-900" title="Delete Booking">
+                <i class="fas fa-trash"></i>
+              </button>
+            </td>
+          </tr>
+          <tr *ngIf="filteredBookings.length === 0">
+            <td colspan="8" class="px-6 py-4 text-center text-sm text-gray-500">
+              No bookings found matching your criteria.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    
+    <!-- Pagination -->
+    <div *ngIf="filteredBookings.length > 0" class="bg-white px-4 py-3 flex items-center justify-between border-t border-gray-200 sm:px-6">
+      <div class="flex-1 flex justify-between sm:hidden">
+        <button (click)="prevPage()" [disabled]="currentPage === 1" class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+          Previous
+        </button>
+        <button (click)="nextPage()" [disabled]="currentPage === totalPages" class="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+          Next
+        </button>
+      </div>
+      <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+        <div>
+          <p class="text-sm text-gray-700">
+            Showing <span class="font-medium">{{ (currentPage - 1) * itemsPerPage + 1 }}</span>
+            to <span class="font-medium">{{ min(currentPage * itemsPerPage, filteredBookings.length) }}</span>
+            of <span class="font-medium">{{ filteredBookings.length }}</span> results
+          </p>
+        </div>
+        <div>
+          <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+            <button (click)="prevPage()" [disabled]="currentPage === 1" class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+              <span class="sr-only">Previous</span>
+              <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" />
+              </svg>
+            </button>
+            
+            <ng-container *ngFor="let page of [].constructor(totalPages); let i = index">
+              <button (click)="goToPage(i + 1)" [class.bg-blue-50]="currentPage === i + 1" class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
+                {{ i + 1 }}
+              </button>
+            </ng-container>
+            
+            <button (click)="nextPage()" [disabled]="currentPage === totalPages" class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+              <span class="sr-only">Next</span>
+              <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
+              </svg>
+            </button>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Booking Detail Modal (Enhanced UI) -->
+<div *ngIf="showBookingDetail && selectedBooking" class="fixed inset-0 bg-gray-600 bg-opacity-75 flex items-center justify-center p-4 z-50">
+  <div class="bg-white rounded-xl shadow-2xl w-full max-w-4xl transform transition-all">
+    <!-- Header -->
+    <div class="px-8 py-6 border-b border-gray-100 flex justify-between items-center bg-gradient-to-r from-blue-50 to-indigo-50 rounded-t-xl">
+      <div class="flex items-center space-x-3">
+        <div class="p-2 bg-blue-100 rounded-lg">
+          <i class="fas fa-receipt text-blue-600 text-xl"></i>
+        </div>
+        <div>
+          <h3 class="text-2xl font-bold text-gray-900">Booking Details</h3>
+          <p class="text-sm text-gray-600">Booking ID: {{ selectedBooking.id }}</p>
+        </div>
+      </div>
+      <button (click)="closeDetail()" class="p-2 hover:bg-gray-100 rounded-lg transition-colors">
+        <i class="fas fa-times text-gray-400 hover:text-gray-600 text-xl"></i>
+      </button>
+    </div>
+
+    <!-- Content -->
+    <div class="p-8">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Left Column - Booking Info -->
+        <div class="lg:col-span-2">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Basic Info -->
+            <div class="space-y-4">
+              <div class="bg-blue-50 p-4 rounded-lg">
+                <h4 class="text-sm font-semibold text-blue-800 mb-2">Customer Information</h4>
+                <p class="text-lg font-medium text-gray-900">User ID: {{ selectedBooking.user?.id || selectedBooking.user_id }}</p>
+                <p class="text-sm text-gray-600">Customer Name: {{ selectedBooking.user?.full_name || 'N/A' }}</p>
+                <p class="text-sm text-gray-600">Booking Date: {{ formatBookingDate(selectedBooking.created_at) }}</p>
+              </div>
+              
+              <div class="bg-green-50 p-4 rounded-lg">
+                <h4 class="text-sm font-semibold text-green-800 mb-2">Vehicle Information</h4>
+                <p class="text-lg font-medium text-gray-900">Car ID: {{ selectedBooking.car?.id || selectedBooking.car_id }}</p>
+                <p class="text-sm text-gray-600">Car Model: {{ selectedBooking.car?.carName || 'N/A' }}</p>
+                <p class="text-sm text-gray-600">Booking Type: {{ selectedBooking.booking_type || 'Standard' }}</p>
+              </div>
+            </div>
+
+            <!-- Dates & Status -->
+            <div class="space-y-4">
+              <div class="bg-purple-50 p-4 rounded-lg">
+                <h4 class="text-sm font-semibold text-purple-800 mb-2">Rental Period</h4>
+                <p class="text-sm text-gray-600">Start: {{ formatStartDate(selectedBooking.start_date) }}</p>
+                <p class="text-sm text-gray-600">End: {{ formatEndDate(selectedBooking.end_date) }}</p>
+                <p class="text-sm font-medium text-purple-700">Duration: {{ calculateDurationFromStrings(selectedBooking.start_date, selectedBooking.end_date) }}</p>
+              </div>
+              
+              <div class="bg-yellow-50 p-4 rounded-lg">
+                <h4 class="text-sm font-semibold text-yellow-800 mb-2">Status</h4>
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium"
+                      [ngClass]="{
+                        'bg-green-100 text-green-800': selectedBooking.status === 'confirmed',
+                        'bg-blue-100 text-blue-800': selectedBooking.status === 'completed',
+                        'bg-red-100 text-red-800': selectedBooking.status === 'cancelled'
+                      }">
+                  {{ selectedBooking.status | titlecase }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Location Details -->
+          <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-gray-50 p-4 rounded-lg">
+              <h4 class="text-sm font-semibold text-gray-800 mb-2">Pickup Location</h4>
+              <p class="text-gray-900">{{ selectedBooking.pickup_location || 'Not specified' }}</p>
+            </div>
+            <div class="bg-gray-50 p-4 rounded-lg">
+              <h4 class="text-sm font-semibold text-gray-800 mb-2">Drop Location</h4>
+              <p class="text-gray-900">{{ selectedBooking.drop_location || 'Not specified' }}</p>
+            </div>
+          </div>
+
+          <!-- Payment Information -->
+          <div class="mt-6 bg-gradient-to-r from-green-50 to-emerald-50 p-6 rounded-lg">
+            <h4 class="text-lg font-semibold text-green-800 mb-4">Payment Details</h4>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <p class="text-sm text-gray-600">Payment Status</p>
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium"
+                      [ngClass]="{
+                        'bg-green-100 text-green-800': selectedBooking.payment_status === 'paid',
+                        'bg-yellow-100 text-yellow-800': selectedBooking.payment_status === 'pending',
+                        'bg-red-100 text-red-800': selectedBooking.payment_status === 'refunded'
+                      }">
+                  {{ selectedBooking.payment_status | titlecase }}
+                </span>
+              </div>
+              <div>
+                <p class="text-sm text-gray-600">Payment Method</p>
+                <p class="text-gray-900 font-medium">{{ selectedBooking.payment_method || 'Not specified' }}</p>
+              </div>
+              <div>
+                <p class="text-sm text-gray-600">Amount</p>
+                <p class="text-2xl font-bold text-green-600">₹{{ selectedBooking.paid_amount }}</p>
+                <p class="text-sm text-gray-500">Total: ₹{{ selectedBooking.total_amount }}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cancellation Reason -->
+          <div *ngIf="selectedBooking.cancellation_reason" class="mt-6 bg-red-50 p-4 rounded-lg">
+            <h4 class="text-sm font-semibold text-red-800 mb-2">Cancellation Reason</h4>
+            <p class="text-red-700">{{ selectedBooking.cancellation_reason }}</p>
+          </div>
+        </div>
+
+        <!-- Right Column - Actions -->
+        <div class="lg:col-span-1">
+          <div class="bg-gray-50 p-6 rounded-lg h-fit">
+            <h4 class="text-lg font-semibold text-gray-900 mb-4">Actions</h4>
+            <div class="space-y-3">
+              <button (click)="editBooking(selectedBooking)" 
+                      class="w-full flex items-center justify-center px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                <i class="fas fa-edit mr-2"></i>
+                Edit Booking
+              </button>
+              <button (click)="confirmDelete(selectedBooking.id?.toString() || '')" 
+                      class="w-full flex items-center justify-center px-4 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors">
+                <i class="fas fa-trash mr-2"></i>
+                Delete Booking
+              </button>
+              <button (click)="closeDetail()" 
+                      class="w-full flex items-center justify-center px-4 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors">
+                <i class="fas fa-times mr-2"></i>
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div *ngIf="showDeleteConfirmation" class="fixed inset-0 bg-gray-600 bg-opacity-75 flex items-center justify-center p-4 z-50">
+  <app-confirm-delete
+    [itemName]="'Booking ID: ' + (selectedBooking?.id || '')"
+    [itemType]="'booking'"
+    [warningMessage]="''"
+    (confirm)="deleteBooking()"
+    (cancel)="cancelDelete()"
+  ></app-confirm-delete>
+</div>
+
+
+<!-- Edit Booking Modal (Enhanced UI) -->
+<div *ngIf="editingBooking && editForm" class="fixed inset-0 bg-gray-600 bg-opacity-75 flex items-center justify-center p-4 z-50">
+  <div class="bg-white rounded-xl shadow-2xl w-full max-w-3xl transform transition-all">
+    <!-- Header -->
+    <div class="px-8 py-6 border-b border-gray-100 flex justify-between items-center bg-gradient-to-r from-indigo-50 to-purple-50 rounded-t-xl">
+      <div class="flex items-center space-x-3">
+        <div class="p-2 bg-indigo-100 rounded-lg">
+          <i class="fas fa-edit text-indigo-600 text-xl"></i>
+        </div>
+        <div>
+          <h3 class="text-2xl font-bold text-gray-900">Edit Booking</h3>
+                          <p class="text-sm text-gray-600">Booking ID: {{ editingBooking.id }}</p>
+        </div>
+      </div>
+      <button (click)="cancelEdit()" class="p-2 hover:bg-gray-100 rounded-lg transition-colors">
+        <i class="fas fa-times text-gray-400 hover:text-gray-600 text-xl"></i>
+      </button>
+    </div>
+
+    <!-- Content -->
+    <div class="p-8">
+      <form [formGroup]="editForm">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Read-only Fields -->
+          <div class="space-y-4">
+            <div class="bg-gray-50 p-4 rounded-lg">
+              <label class="block text-sm font-semibold text-gray-700 mb-2">User ID</label>
+              <input type="number" [value]="selectedBooking?.user?.id || selectedBooking?.user_id" 
+                     class="w-full px-4 py-3 border border-gray-200 rounded-lg bg-gray-100 text-gray-600" 
+                     [readonly]="true">
+            </div>
+            
+            <div class="bg-gray-50 p-4 rounded-lg">
+              <label class="block text-sm font-semibold text-gray-700 mb-2">Car ID</label>
+              <input type="number" [value]="selectedBooking?.car?.id || selectedBooking?.car_id" 
+                     class="w-full px-4 py-3 border border-gray-200 rounded-lg bg-gray-100 text-gray-600" 
+                     [readonly]="true">
+            </div>
+          </div>
+
+          <!-- Editable Fields -->
+          <div class="space-y-4">
+            <div class="bg-blue-50 p-4 rounded-lg">
+              <label class="block text-sm font-semibold text-blue-700 mb-2">Start Date</label>
+              <input type="date" formControlName="startDate" 
+                     class="w-full px-4 py-3 border border-blue-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+            </div>
+            
+            <div class="bg-blue-50 p-4 rounded-lg">
+              <label class="block text-sm font-semibold text-blue-700 mb-2">End Date</label>
+              <input type="date" formControlName="endDate" 
+                     class="w-full px-4 py-3 border border-blue-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+            </div>
+          </div>
+        </div>
+
+        <!-- Additional Fields -->
+        <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="bg-yellow-50 p-4 rounded-lg">
+            <label class="block text-sm font-semibold text-yellow-700 mb-2">Status</label>
+            <select formControlName="status" 
+                    class="w-full px-4 py-3 border border-yellow-200 rounded-lg bg-yellow-100 text-yellow-700" 
+                    [disabled]="true">
+              <option value="confirmed">Confirmed</option>
+              <option value="completed">Completed</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+          </div>
+          
+          <div class="bg-green-50 p-4 rounded-lg">
+            <label class="block text-sm font-semibold text-green-700 mb-2">Paid Amount</label>
+            <input type="number" formControlName="paidAmount" min="0" 
+                   class="w-full px-4 py-3 border border-green-200 rounded-lg bg-green-100 text-green-700" 
+                   [readonly]="true">
+          </div>
+        </div>
+
+        <!-- Error Messages -->
+        <div *ngIf="editForm.errors && editForm.errors['dateRange']" class="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg">
+          <p class="text-red-600 text-sm">{{ editForm.errors['dateRange'] }}</p>
+        </div>
+      </form>
+    </div>
+
+    <!-- Footer -->
+    <div class="px-8 py-6 border-t border-gray-100 flex justify-between items-center bg-gray-50 rounded-b-xl">
+      <div>
+        <button (click)="confirmDelete(editingBooking.id?.toString() || '')" 
+                class="px-6 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors">
+          <i class="fas fa-trash mr-2"></i> Delete Booking
+        </button>
+      </div>
+      <div class="flex space-x-3">
+        <button (click)="cancelEdit()" 
+                class="px-6 py-3 border border-gray-300 rounded-lg text-gray-700 bg-white hover:bg-gray-50 transition-colors">
+          Cancel
+        </button>
+        <button (click)="showEditConfirmation = true" 
+                [disabled]="editForm.invalid" 
+                class="px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+          <i class="fas fa-save mr-2"></i> Save Changes
+        </button>
+      </div>
+    </div>
+
+    <!-- Confirm Dialogs -->
+    <app-confirm-edit *ngIf="showEditConfirmation" 
+                      [itemName]="'Booking ID: ' + (editingBooking.id || '')" 
+                      [itemType]="'booking'" 
+                      (confirm)="saveEdit(); showEditConfirmation = false" 
+                      (cancel)="showEditConfirmation = false">
+    </app-confirm-edit>
+    
+    <app-confirm-cancel *ngIf="showCancelConfirmation" 
+                        (confirm)="cancelEdit(); showCancelConfirmation = false" 
+                        (cancel)="showCancelConfirmation = false">
+    </app-confirm-cancel>
+  </div>
+</div>

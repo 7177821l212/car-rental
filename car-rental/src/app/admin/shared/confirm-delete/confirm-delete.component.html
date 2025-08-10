@@ -1,0 +1,37 @@
+<div class="fixed inset-0 bg-gray-600 bg-opacity-75 flex items-center justify-center z-50">
+  <div class="bg-white rounded-xl shadow-2xl p-8 w-full max-w-md transform transition-all">
+    <div class="flex flex-col space-y-6">
+      <div class="flex items-center space-x-4">
+        <div class="flex-shrink-0 p-3 bg-red-100 rounded-full">
+          <i class="fas fa-exclamation-triangle text-red-600 text-2xl"></i>
+        </div>
+        <div>
+          <h3 class="text-xl font-bold text-gray-900">{{ title }}</h3>
+          <p class="text-sm text-gray-600">{{ confirmationMessage }}</p>
+        </div>
+      </div>
+      
+      <div class="bg-gradient-to-r from-red-50 to-pink-50 border border-red-200 rounded-lg p-4">
+        <p class="text-sm font-medium text-red-700">
+          <strong>{{ itemName }}</strong>
+        </p>
+        <p class="text-xs text-red-600 mt-2">{{ warningMessage }}</p>
+      </div>
+      
+      <div class="flex justify-end space-x-3 pt-4">
+        <button 
+          (click)="onCancel()"
+          class="px-6 py-3 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+        >
+          Cancel
+        </button>
+        <button 
+          (click)="onConfirm()"
+          class="px-6 py-3 text-sm font-medium text-white bg-red-600 border border-transparent rounded-lg hover:bg-red-700 transition-colors"
+        >
+          <i class="fas fa-trash mr-2"></i>Delete
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

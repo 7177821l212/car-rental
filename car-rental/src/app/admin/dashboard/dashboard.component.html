@@ -1,0 +1,158 @@
+<div class="dashboard-container">
+  <!-- Welcome Popup -->
+  <div *ngIf="showWelcomePopup" class="welcome-popup">
+    <div class="welcome-content">
+      <h2>Welcome to Admin Dashboard</h2>
+      <p>Manage your car rental system efficiently</p>
+      <button (click)="closeWelcome()" class="close-btn">Get Started</button>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <div class="dashboard-header">
+    <h1>Admin Dashboard</h1>
+    <div class="header-actions">
+      <div class="search-box">
+        <input 
+          type="text" 
+          [(ngModel)]="searchCar" 
+          placeholder="Search cars..."
+          (keyup.enter)="onSearchCar()"
+        >
+        <button (click)="onSearchCar()">Search</button>
+      </div>
+      <button (click)="toggleMenu()" class="menu-btn">☰</button>
+    </div>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon">🚗</div>
+      <div class="stat-content">
+        <h3>Total Cars</h3>
+        <p class="stat-number">{{ stats.totalCars }}</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon">👥</div>
+      <div class="stat-content">
+        <h3>Total Users</h3>
+        <p class="stat-number">{{ stats.totalUsers }}</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon">📋</div>
+      <div class="stat-content">
+        <h3>Total Bookings</h3>
+        <p class="stat-number">{{ stats.totalBookings }}</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon">💰</div>
+      <div class="stat-content">
+        <h3>Total Revenue</h3>
+        <p class="stat-number">₹{{ stats.totalRevenue }}</p>
+      </div>
+    </div>
+
+    <!-- Car Rented Stats Card -->
+    <div class="stat-card">
+      <div class="stat-icon">🚙</div>
+      <div class="stat-content">
+        <h3>Rented Cars</h3>
+        <p class="stat-number">{{ stats.rentedCars }}</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon">✅</div>
+      <div class="stat-content">
+        <h3>Available Cars</h3>
+        <p class="stat-number">{{ stats.availableCars }}</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon">🔧</div>
+      <div class="stat-content">
+        <h3>Maintenance Cars</h3>
+        <p class="stat-number">{{ stats.maintenanceCars }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Car Status Pie Chart -->
+  <div class="car-status-chart">
+    <h2>Car Status Distribution</h2>
+    <div class="chart-container">
+      <div class="pie-chart">
+        <div class="chart-segment available" 
+             [style.width.%]="getCarStatusPercentage('available')"
+             [style.background]="'#10B981'">
+          <span class="segment-label">Available ({{ stats.availableCars }})</span>
+        </div>
+        <div class="chart-segment rented" 
+             [style.width.%]="getCarStatusPercentage('rented')"
+             [style.background]="'#3B82F6'">
+          <span class="segment-label">Rented ({{ stats.rentedCars }})</span>
+        </div>
+        <div class="chart-segment maintenance" 
+             [style.width.%]="getCarStatusPercentage('maintenance')"
+             [style.background]="'#F59E0B'">
+          <span class="segment-label">Maintenance ({{ stats.maintenanceCars }})</span>
+        </div>
+      </div>
+      <div class="chart-legend">
+        <div class="legend-item">
+          <span class="legend-color" style="background: #10B981;"></span>
+          <span>Available</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-color" style="background: #3B82F6;"></span>
+          <span>Rented</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-color" style="background: #F59E0B;"></span>
+          <span>Maintenance</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Rentals -->
+  <div class="recent-rentals">
+    <h2>Recent Rentals</h2>
+    <div class="rentals-list">
+      <div *ngFor="let rental of recentRentals" class="rental-item">
+        <div class="rental-info">
+          <h4>{{ rental.carName }}</h4>
+          <p>{{ rental.customerName }}</p>
+          <p>{{ rental.startDate }} - {{ rental.endDate }}</p>
+        </div>
+        <div class="rental-status">
+          <span [class]="'status-' + rental.status.toLowerCase()">
+            {{ rental.status }}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Menu Overlay -->
+  <div *ngIf="showMenu" class="menu-overlay" (click)="toggleMenu()">
+    <div class="menu-content" (click)="$event.stopPropagation()">
+      <h3>Admin Menu</h3>
+      <ul>
+        <li><a routerLink="/admin/dashboard">Dashboard</a></li>
+        <li><a routerLink="/admin/cars">Car Management</a></li>
+        <li><a routerLink="/admin/bookings">Booking Management</a></li>
+        <li><a routerLink="/admin/users">User Management</a></li>
+        <li><button (click)="logout()">Logout</button></li>
+      </ul>
+    </div>
+  </div>
+</div> 

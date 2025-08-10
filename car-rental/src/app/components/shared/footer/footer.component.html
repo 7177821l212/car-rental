@@ -1,0 +1,212 @@
+<footer class="bg-gradient-to-br from-gray-900 to-gray-800 text-white relative overflow-hidden">
+  <!-- Footer Content -->
+  <div class="container mx-auto px-6 py-16 relative z-10">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-10">
+      <!-- Brand Column -->
+      <div class="mb-10">
+        <h3 class="text-2xl font-bold mb-6 pb-2 border-b-2 border-blue-500 inline-block text-blue-400">
+          Car Rento
+        </h3>
+        <p class="text-gray-300 mb-6 leading-relaxed">
+          Premium self-drive car rental service in Coimbatore offering quality vehicles at competitive prices.
+        </p>
+        <div class="flex space-x-4">
+          <a href="https://www.facebook.com/" class="text-gray-400 hover:text-blue-400 transition-colors duration-300 text-xl " target="_blank">
+            <i class="fab fa-facebook-f"></i>
+          </a>
+          <a href="https://x.com/?lang=en-in" class="text-gray-400 hover:text-blue-400 transition-colors duration-300 text-xl" target="_blank">
+            <i class="fab fa-twitter"></i>
+          </a>
+          <a href="https://www.instagram.com/" class="text-gray-400 hover:text-blue-400 transition-colors duration-300 text-xl" target="_blank">
+            <i class="fab fa-instagram"></i>
+          </a>
+          <a href="https://web.whatsapp.com/" class="text-gray-400 hover:text-blue-400 transition-colors duration-300 text-xl" target="_blank">
+            <i class="fab fa-whatsapp"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- Quick Links -->
+      <div class="mb-10">
+        <h3 class="text-2xl font-bold mb-6 pb-2 border-b-2 border-blue-500 inline-block text-blue-400">
+          Quick Links
+        </h3>
+        <ul class="space-y-3">
+          <li>
+            <a (click)="navigateToHome()" class="text-gray-300 hover:text-red-400 transition-colors duration-300 flex items-center group cursor-pointer">
+              <span class="w-2 h-2 bg-red-500 rounded-full mr-3 opacity-0 group-hover:opacity-100 transition-opacity"></span>
+              Home
+            </a>
+          </li>
+          <li>
+            <a (click)="navigateToAbout()" class="text-gray-300 hover:text-red-400 transition-colors duration-300 flex items-center group cursor-pointer">
+              <span class="w-2 h-2 bg-red-500 rounded-full mr-3 opacity-0 group-hover:opacity-100 transition-opacity"></span>
+              About Us
+            </a>
+          </li>
+          <li>
+            <a (click)="navigateToHowItWorks()" class="text-gray-300 hover:text-red-400 transition-colors duration-300 flex items-center group cursor-pointer">
+              <span class="w-2 h-2 bg-red-500 rounded-full mr-3 opacity-0 group-hover:opacity-100 transition-opacity"></span>
+              How It Works
+            </a>
+          </li>
+          <li>
+            <a (click)="navigateToTestimonials()" class="text-gray-300 hover:text-red-400 transition-colors duration-300 flex items-center group cursor-pointer">
+              <span class="w-2 h-2 bg-red-500 rounded-full mr-3 opacity-0 group-hover:opacity-100 transition-opacity"></span>
+              Testimonials
+            </a>
+          </li>
+          <li>
+            <a (click)="navigateToContact()" class="text-gray-300 hover:text-red-400 transition-colors duration-300 flex items-center group cursor-pointer">
+              <span class="w-2 h-2 bg-red-500 rounded-full mr-3 opacity-0 group-hover:opacity-100 transition-opacity"></span>
+              Contact Us
+            </a>
+          </li>
+          <li>
+            <a href="https://www.termsfeed.com/live/0b8f3d30-1c78-4c4f-9075-6fac88dfd8f0" target="_blank" rel="noopener noreferrer" class="text-gray-300 hover:text-blue-400 transition-colors cursor-pointer flex items-center group" style="cursor:pointer;">
+              <span class="w-2 h-2 bg-red-500 rounded-full mr-3 opacity-0 group-hover:opacity-100 transition-opacity"></span>
+              Privacy Policy
+            </a>
+          </li>
+          <li>
+            <a href="https://www.termsfeed.com/live/0b8f3d30-1c78-4c4f-9075-6fac88dfd8f0" target="_blank" rel="noopener noreferrer" class="text-gray-300 hover:text-blue-400 transition-colors cursor-pointer flex items-center group" style="cursor:pointer;">
+              <span class="w-2 h-2 bg-red-500 rounded-full mr-3 opacity-0 group-hover:opacity-100 transition-opacity"></span>
+              Terms of Service
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Services -->
+      <div class="mb-10">
+        <h3 class="text-2xl font-bold mb-6 pb-2 border-b-2 border-blue-500 inline-block text-blue-400">
+          Our Services
+        </h3>
+        <ul class="space-y-3">
+          <li><a (click)="goToCarListingButton()" class="text-gray-300 hover:text-red-400 transition-colors duration-300 cursor-pointer">Self Drive Cars</a></li>
+        </ul>
+        <div>
+          <button (click)="goToCarListingButton()" class="mt-4 px-6 py-2 bg-red-500 text-white rounded-full hover:bg-red-600 transition-colors duration-300 cursor-pointer">
+            Book Now
+          </button>
+        </div>
+      </div>
+
+      <!-- Contact Info -->
+      <div class="mb-10">
+        <h3 class="text-2xl font-bold mb-6 pb-2 border-b-2 border-blue-500 inline-block text-blue-400">
+          Contact Info
+        </h3>
+        <ul class="space-y-4">
+          <li class="flex items-start">
+            <i class="fas fa-map-marker-alt text-red-500 mt-1 mr-3"></i>
+            <a href="https://www.google.com/maps" target="_blank">123 Car Street, Coimbatore</a>
+          </li>
+          <li class="flex items-start">
+            <i class="fas fa-phone-alt text-red-500 mt-1 mr-3"></i>
+            <span class="text-gray-300">+91 9876543210</span>
+          </li>
+          <li class="flex items-start">
+            <i class="fas fa-envelope text-red-500 mt-1 mr-3"></i>
+            <span class="text-gray-300">infocarrento.com</span>
+          </li>
+          <li class="flex items-start">
+            <i class="fas fa-clock text-red-500 mt-1 mr-3"></i>
+            <span class="text-gray-300">Mon-Sun: 24/7 Service</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Car Animation Container -->
+    <div class="relative mt-12 pt-8 border-t border-gray-700">
+      <!-- Animated Car -->
+      <div class="absolute bottom-1.5 left-0 w-full h-16 overflow-hidden z-20">
+        <div class="car-animation absolute -left-32 bottom-4 flex items-center">
+          <!-- <h3 class="w-32 h-auto- animate-moveCar mb-8"><span class="text-red-500">Car</span><span class="text-blue-500">Rento</span></h3> -->
+        
+          <div class="road-line absolute left-0 right-0 h-1 bg-gray-600 " ></div>
+        </div>
+      </div>
+
+      <!-- Copyright -->
+<div class="text-center text-gray-400 text-lg relative z-10">
+  <p>
+    &copy; 2025 Car Rento. All Rights Reserved. | 
+    <a 
+      href="https://www.termsfeed.com/live/0b8f3d30-1c78-4c4f-9075-6fac88dfd8f0" 
+      target="_blank" 
+      rel="noopener noreferrer" 
+      class="hover:text-blue-400 transition-colors cursor-pointer"
+      style="cursor:pointer;"
+    >
+      Privacy Policy
+    </a> | 
+    <a href="https://www.termsfeed.com/live/0b8f3d30-1c78-4c4f-9075-6fac88dfd8f0" class="hover:text-blue-400 transition-colors cursor-pointer" style="cursor:pointer;">
+      Terms of Service
+    </a>
+  </p>
+</div>
+
+    </div>
+  </div>
+</footer>
+
+<button 
+  id="back-to-top"
+  (click)="scrollToTop()"
+  [class.opacity-0]="!showBackToTop"
+  [class.invisible]="!showBackToTop"
+  [class.opacity-100]="showBackToTop"
+  [class.visible]="showBackToTop"
+  class="fixed bottom-20 md:bottom-8 right-4 md:right-8 w-12 h-12 md:w-14 md:h-14 rounded-full bg-red-500 text-white flex items-center justify-center shadow-lg transition-all duration-300 hover:bg-red-600 z-50"
+  aria-label="Back to top"
+>
+  <i class="fas fa-chevron-up"></i>
+</button>
+
+<!-- Simple Drive Modal -->
+<div *ngIf="showSearchModal" class="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-sm">
+  <div class="bg-white rounded-lg shadow-lg p-6 max-w-sm w-full relative mx-4">
+    <!-- Close Button -->
+    <button (click)="closeSearchModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600">
+      <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+    
+    <!-- Modal Content -->
+    <div class="text-center">
+      <div class="mb-4">
+        <svg class="mx-auto h-12 w-12 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+        </svg>
+      </div>
+      <h3 class="text-xl font-bold text-blue-700 mb-2">🚗 Let's Drive!</h3>
+      <p class="text-gray-600 mb-4">Please fill the form first to start booking</p>
+      <button 
+        (click)="closeSearchModal()"
+        class="bg-blue-500 text-white font-medium py-2 px-6 rounded-lg hover:bg-blue-600 transition-colors">
+        Got it!
+      </button>
+    </div>
+  </div>
+</div>
+
+<style>
+  #back-to-top i {
+    animation: bounce 1.5s infinite;
+  }
+
+  @keyframes bounce {
+    0%, 20%, 50%, 80%, 100% {
+      transform: translateY(0);
+    }
+    40% {
+      transform: translateY(-10px);
+    }
+    60% {
+      transform: translateY(-5px);
+    }
+  }
+</style>

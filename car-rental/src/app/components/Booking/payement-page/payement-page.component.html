@@ -1,0 +1,139 @@
+<div class="max-w-2xl mx-auto px-2 sm:px-4 md:px-6 lg:px-8 py-4 sm:py-8">
+  <div class="mb-8">
+    <div class="flex items-center justify-between max-w-lg mx-auto">
+      <div class="flex flex-col items-center">
+        <div class="w-8 h-8 rounded-full flex items-center justify-center"
+             [ngClass]="{'bg-blue-600 text-white': currentStep >= 1, 'bg-gray-200 text-gray-600': currentStep < 1}">1</div>
+        <span class="mt-2 text-sm" [ngClass]="{'font-medium text-gray-900': currentStep >= 1, 'text-gray-500': currentStep < 1}">Select Car</span>
+      </div>
+      <div class="h-1 flex-1" [ngClass]="{'bg-blue-600': currentStep > 1, 'bg-gray-200': currentStep <= 1}" mx-2></div>
+      <div class="flex flex-col items-center">
+        <div class="w-8 h-8 rounded-full flex items-center justify-center"
+             [ngClass]="{'bg-blue-600 text-white': currentStep >= 2, 'bg-gray-200 text-gray-600': currentStep < 2}">2</div>
+        <span class="mt-2 text-sm" [ngClass]="{'font-medium text-gray-900': currentStep >= 2, 'text-gray-500': currentStep < 2}">Verify Identity</span>
+      </div>
+      <div class="h-1 flex-1" [ngClass]="{'bg-blue-600': currentStep > 2, 'bg-gray-200': currentStep <= 2}" mx-2></div>
+      <div class="flex flex-col items-center">
+        <div class="w-8 h-8 rounded-full flex items-center justify-center"
+             [ngClass]="{'bg-blue-600 text-white': currentStep === 3, 'bg-gray-200 text-gray-600': currentStep < 3}">3</div>
+        <span class="mt-2 text-sm" [ngClass]="{'font-medium text-gray-900': currentStep === 3, 'text-gray-500': currentStep < 3}">Payment</span>
+      </div>
+    </div>
+  </div>
+  <h1 class="text-3xl font-bold text-gray-900 mb-8">Payment</h1>
+  <div class="bg-white rounded-lg shadow-sm p-4 sm:p-6">
+    <h3 class="text-lg sm:text-xl font-semibold text-gray-900 mb-4">Booking Summary</h3>
+    
+    <!-- Booking Details -->
+    <div class="bg-gray-50 p-4 rounded-lg mb-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <h4 class="font-medium text-gray-900 mb-3">Car Details</h4>
+          <div class="space-y-2">
+            <div class="flex justify-between">
+              <span class="text-gray-600">Car:</span>
+              <span class="font-medium">{{ car?.name }}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-gray-600">Pickup:</span>
+              <span class="font-medium">{{ searchStartDate }} at {{ searchLocation }}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-gray-600">Drop-off:</span>
+              <span class="font-medium">{{ searchEndDate }} at {{ searchDropCity || searchLocation }}</span>
+            </div>
+          </div>
+        </div>
+        <div>
+          <h4 class="font-medium text-gray-900 mb-3">Payment Details</h4>
+          <div class="space-y-2">
+            <div class="flex justify-between">
+              <span class="text-gray-600">Booking ID:</span>
+              <span class="font-medium">{{ bookingId }}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-gray-600">Total Amount:</span>
+              <span class="font-medium text-lg text-green-600">₹{{ totalPrice }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Payment Options Info -->
+    <div class="bg-blue-50 p-4 rounded-lg mb-6">
+      <h4 class="font-medium text-blue-900 mb-2">Payment Options Available</h4>
+      <div class="grid grid-cols-2 gap-3 text-sm">
+        <div class="flex items-center">
+          <i class="fas fa-mobile-alt text-blue-600 mr-2"></i>
+          <span>UPI</span>
+        </div>
+        <div class="flex items-center">
+          <i class="far fa-credit-card text-blue-600 mr-2"></i>
+          <span>Credit/Debit Card</span>
+        </div>
+        <div class="flex items-center">
+          <i class="fas fa-wallet text-blue-600 mr-2"></i>
+          <span>Wallet</span>
+        </div>
+        <div class="flex items-center">
+          <i class="fas fa-university text-blue-600 mr-2"></i>
+          <span>Net Banking</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Proceed to Payment Button -->
+    <button (click)="confirmBooking()" 
+            class="w-full bg-green-600 hover:bg-green-700 text-white py-3 px-6 rounded-lg font-medium transition-colors text-base flex items-center justify-center gap-2"
+            [disabled]="isProcessingPayment">
+      <i *ngIf="isProcessingPayment" class="fas fa-spinner fa-spin"></i>
+      <i *ngIf="!isProcessingPayment" class="fas fa-credit-card"></i>
+      <span *ngIf="!isProcessingPayment">Proceed to Payment</span>
+      <span *ngIf="isProcessingPayment">Processing Payment...</span>
+    </button>
+  </div>
+  <!-- Booking Confirmation Modal -->
+  <div *ngIf="showConfirmationModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-lg p-6 w-full max-w-md relative">
+      <!-- Close Icon -->
+      <button (click)="showConfirmationModal = false" class="absolute top-4 right-4 text-gray-400 hover:text-gray-700 text-2xl" aria-label="Close">
+        <i class="fas fa-times-circle"></i>
+      </button>
+      <div class="text-center">
+        <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+          <i class="fas fa-spinner fa-spin text-blue-600 text-3xl"></i>
+        </div>
+        <h3 class="text-2xl font-bold text-gray-900 mb-2">Redirecting to Payment Gateway</h3>
+        <p class="text-gray-600 mb-6">Your booking ID: <span class="font-medium">{{ bookingId }}</span></p>
+        <p class="text-blue-600 mb-4">Please wait while we redirect you to complete your payment...</p>
+        <div class="bg-gray-50 p-4 rounded-lg mb-6 text-left">
+          <div class="flex justify-between mb-2">
+            <span class="text-gray-600">Car:</span>
+            <span class="font-medium">{{ car?.name }}</span>
+          </div>
+          <div class="flex justify-between mb-2">
+            <span class="text-gray-600">Amount Paid:</span>
+            <span class="font-medium"> 9{{ totalPrice }}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-gray-600">Pickup:</span>
+            <span class="font-medium">{{ searchStartDate }} at {{ searchLocation }}</span>
+          </div>
+          <div class="flex justify-between mt-2">
+            <span class="text-gray-600">Drop-off:</span>
+            <span class="font-medium">{{ searchEndDate }} at {{ searchDropCity || searchLocation }}</span>
+          </div>
+        </div>
+        <div class="flex flex-col space-y-3">
+          <button (click)="goToMyBookings()" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg">
+            View My Bookings
+          </button>
+          <button (click)="goToHome()" class="w-full border border-gray-300 hover:bg-gray-50 text-gray-700 py-2 px-4 rounded-lg">
+            Back to Home
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

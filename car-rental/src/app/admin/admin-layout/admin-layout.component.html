@@ -1,0 +1,114 @@
+<div class="admin-layout">
+  <header class="admin-header">
+    <div class="header-content">
+      <div class="logo">
+        <h1>Car Rental Admin</h1>
+      </div>
+      <nav class="admin-nav">
+        <ul>
+          <li><a routerLink="/admin/dashboard" routerLinkActive="active">Dashboard</a></li>
+          <li><a routerLink="/admin/car-management" routerLinkActive="active">Car Management</a></li>
+          <li><a routerLink="/admin/manage-booking" routerLinkActive="active">Booking Management</a></li>
+          <li><a routerLink="/admin/customer-management" routerLinkActive="active">Customer Management</a></li>
+          <li><a routerLink="/admin/user-management" routerLinkActive="active">User Management</a></li>
+          <li><a routerLink="/admin/payment-management" routerLinkActive="active">Payment Management</a></li>
+          <li><a routerLink="/admin/report-management" routerLinkActive="active">Reports</a></li>
+          <li><a routerLink="/admin/feedback-management" routerLinkActive="active">Feedback</a></li>
+          <li><a routerLink="/admin/help-center" routerLinkActive="active">Help Center</a></li>
+        </ul>
+      </nav>
+      <div class="user-menu">
+        <button class="user-menu-btn" (click)="toggleUserMenu()">
+          <span class="user-name">{{ currentUser?.name || 'Admin' }}</span>
+          <i class="fas fa-chevron-down"></i>
+        </button>
+        <div class="user-dropdown" *ngIf="showUserMenu">
+          <ul>
+            <li><a href="#" (click)="logout()">Logout</a></li>
+            <li><a href="#" (click)="showProfile()">Profile</a></li>
+            <li><a href="#" (click)="showSettings()">Settings</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <div class="sidebar">
+      <nav class="sidebar-nav">
+        <ul>
+          <li>
+            <a routerLink="/admin/dashboard" routerLinkActive="active">
+              <i class="fas fa-tachometer-alt"></i>
+              <span>Dashboard</span>
+            </a>
+          </li>
+          <li>
+            <a routerLink="/admin/car-management" routerLinkActive="active">
+              <i class="fas fa-car"></i>
+              <span>Car Management</span>
+            </a>
+          </li>
+          <li>
+            <a routerLink="/admin/manage-booking" routerLinkActive="active">
+              <i class="fas fa-calendar-check"></i>
+              <span>Booking Management</span>
+            </a>
+          </li>
+          <li>
+            <a routerLink="/admin/customer-management" routerLinkActive="active">
+              <i class="fas fa-users"></i>
+              <span>Customer Management</span>
+            </a>
+          </li>
+          <li>
+            <a routerLink="/admin/user-management" routerLinkActive="active">
+              <i class="fas fa-user-cog"></i>
+              <span>User Management</span>
+            </a>
+          </li>
+          <li>
+            <a routerLink="/admin/payment-management" routerLinkActive="active">
+              <i class="fas fa-credit-card"></i>
+              <span>Payment Management</span>
+            </a>
+          </li>
+          <li>
+            <a routerLink="/admin/report-management" routerLinkActive="active">
+              <i class="fas fa-chart-bar"></i>
+              <span>Reports</span>
+            </a>
+          </li>
+          <li>
+            <a routerLink="/admin/feedback-management" routerLinkActive="active">
+              <i class="fas fa-comments"></i>
+              <span>Feedback</span>
+            </a>
+          </li>
+          <li>
+            <a routerLink="/admin/help-center" routerLinkActive="active">
+              <i class="fas fa-question-circle"></i>
+              <span>Help Center</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="content">
+      <router-outlet></router-outlet>
+    </div>
+  </main>
+
+  <!-- Toast Notification -->
+  <div class="toast-container" *ngIf="toastService.toastState$ | async as toastState">
+    <div class="toast" [class.show]="toastState.show" [class.hide]="!toastState.show">
+      <div class="toast-content">
+        <span class="toast-message">{{ toastState.message }}</span>
+        <button class="toast-close" (click)="toastService.hide()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</div> 

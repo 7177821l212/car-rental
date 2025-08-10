@@ -1,0 +1,207 @@
+<div *ngIf="activeTab() === 'dashboard'" class="space-y-8">
+  <!-- Welcome Banner -->
+  <div class="bg-blue-700 rounded-xl p-6 text-white">
+    <h2 class="text-2xl font-bold mb-2">Welcome back, {{ userFullName || userName || 'User' }}! 👋</h2>
+    <p class="mb-4">Ready for your next adventure? Explore our latest fleet of vehicles.</p>
+    <button (click)="goToCarListing()" class="px-6 py-2 bg-white text-blue-700 border border-blue-700 rounded-lg font-medium hover:bg-red-500 hover:text-white transition">
+      Rent a Car Now
+    </button>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="text-center py-8">
+    <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-700"></div>
+    <p class="mt-2 text-gray-600">Loading your bookings...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error" class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
+    <p>{{ error }}</p>
+    <button (click)="loadUserBookings()" class="mt-2 text-sm underline">Try again</button>
+  </div>
+
+  <!-- Recent Bookings Section -->
+  <div *ngIf="!loading && recentBookings.length > 0" class="bg-white rounded-lg shadow-sm p-6">
+    <div class="flex justify-between items-center mb-6">
+      <h3 class="text-xl font-semibold text-gray-800">Recent Bookings</h3>
+      <a routerLink="/my-bookings" class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+        View All →
+      </a>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div *ngFor="let booking of recentBookings" class="bg-gray-50 rounded-lg p-4 border border-gray-200 hover:shadow-md transition">
+        <div class="flex items-center space-x-4">
+          <img [src]="getCarImage(booking)" 
+               [alt]="getCarName(booking)" 
+               class="w-16 h-16 object-cover rounded-lg"
+               (error)="onImageError($event)">
+          <div class="flex-1 min-w-0">
+            <h4 class="font-medium text-gray-900 truncate">{{ getCarName(booking) }}</h4>
+            <p class="text-sm text-gray-500">{{ formatDate(booking.start_date) }} - {{ formatDate(booking.end_date) }}</p>
+            <div class="flex items-center mt-2">
+              <span class="px-2 py-1 text-xs rounded-full" [ngClass]="getStatusColor(getBookingStatus(booking))">
+                {{ getBookingStatus(booking) }}
+              </span>
+              <span class="ml-2 text-sm font-medium text-gray-900">
+                {{ formatCurrency(booking.total_amount) }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Current Bookings -->
+  <div *ngIf="!loading && currentBookings.length > 0" class="bg-white rounded-lg shadow-sm p-6">
+    <h3 class="text-xl font-semibold text-gray-800 mb-6">Current & Upcoming Bookings</h3>
+    
+    <div class="space-y-4">
+      <div *ngFor="let booking of currentBookings" class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition">
+        <div class="flex flex-col md:flex-row gap-4">
+          <img [src]="getCarImage(booking)" 
+               [alt]="getCarName(booking)" 
+               class="w-full max-w-xs md:w-48 h-32 object-cover rounded-lg"
+               (error)="onImageError($event)">
+          
+          <div class="flex-1 min-w-0">
+            <div class="flex justify-between items-start mb-2">
+              <h4 class="text-lg font-medium text-gray-900">{{ getCarName(booking) }}</h4>
+              <span class="px-3 py-1 text-sm rounded-full" [ngClass]="getStatusColor(getBookingStatus(booking))">
+                {{ getBookingStatus(booking) }}
+              </span>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+              <div>
+                <span class="text-gray-500">Booking Dates:</span>
+                <p class="font-medium">{{ formatDate(booking.start_date) }} - {{ formatDate(booking.end_date) }}</p>
+              </div>
+              
+              <div>
+                <span class="text-gray-500">Total Amount:</span>
+                <p class="font-medium">{{ formatCurrency(booking.total_amount) }}</p>
+              </div>
+              
+              <div *ngIf="booking.pickup_location">
+                <span class="text-gray-500">Pickup Location:</span>
+                <p class="font-medium">{{ booking.pickup_location }}</p>
+              </div>
+              
+              <div *ngIf="booking.drop_location">
+                <span class="text-gray-500">Drop Location:</span>
+                <p class="font-medium">{{ booking.drop_location }}</p>
+              </div>
+              
+              <div>
+                <span class="text-gray-500">Payment Status:</span>
+                <p class="font-medium" [ngClass]="{
+                  'text-green-600': booking.payment_status === 'paid',
+                  'text-yellow-600': booking.payment_status === 'pending',
+                  'text-red-600': booking.payment_status === 'refunded'
+                }">
+                  {{ booking.payment_status | titlecase }}
+                </p>
+              </div>
+              
+              <div *ngIf="booking.booking_type">
+                <span class="text-gray-500">Booking Type:</span>
+                <p class="font-medium">{{ booking.booking_type | titlecase }}</p>
+              </div>
+            </div>
+            
+            <div class="flex flex-wrap gap-2 mt-4">
+              <button *ngIf="canChangeDates(booking)" 
+                      (click)="openDateChangeModal(booking)"
+                      class="px-3 py-1 text-sm bg-blue-100 text-blue-700 rounded-md hover:bg-blue-200 transition">
+                Change Dates
+              </button>
+              
+              <button *ngIf="canCancel(booking)" 
+                      (click)="openCancelModal(booking)"
+                      class="px-3 py-1 text-sm bg-red-100 text-red-700 rounded-md hover:bg-red-200 transition">
+                Cancel Booking
+              </button>
+              
+              <button class="px-3 py-1 text-sm bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition">
+                Contact Support
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- No Bookings State -->
+  <div *ngIf="!loading && currentBookings.length === 0" class="text-center py-12">
+    <div class="text-gray-400 mb-4">
+      <svg class="mx-auto h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+      </svg>
+    </div>
+    <h3 class="text-lg font-medium text-gray-900 mb-2">No bookings yet</h3>
+    <p class="text-gray-500 mb-4">Start your journey by booking your first car!</p>
+    <button (click)="goToCarListing()" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+      Browse Cars
+    </button>
+  </div>
+</div>
+
+<!-- Date Change Modal -->
+<div *ngIf="showDateChangeModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+  <div class="bg-white rounded-lg p-6 max-w-md w-full mx-4">
+    <h3 class="text-lg font-semibold mb-4">Change Booking Dates</h3>
+    
+    <div class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Start Date</label>
+        <input type="date" [(ngModel)]="newStartDate" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+      </div>
+      
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">End Date</label>
+        <input type="date" [(ngModel)]="newEndDate" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+      </div>
+      
+      <div *ngIf="dateChangeError" class="text-red-600 text-sm">{{ dateChangeError }}</div>
+    </div>
+    
+    <div class="flex justify-end gap-3 mt-6">
+      <button (click)="closeDateChangeModal()" class="px-4 py-2 text-gray-700 bg-gray-200 rounded-md hover:bg-gray-300">
+        Cancel
+      </button>
+      <button (click)="updateBookingDates()" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
+        Update Dates
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Cancel Booking Modal -->
+<div *ngIf="showCancelModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+  <div class="bg-white rounded-lg p-6 max-w-md w-full mx-4">
+    <h3 class="text-lg font-semibold mb-4">Cancel Booking</h3>
+    
+    <div class="space-y-4">
+      <p class="text-gray-600">Are you sure you want to cancel this booking?</p>
+      
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Cancellation Reason (Optional)</label>
+        <textarea [(ngModel)]="cancelReason" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md" placeholder="Please provide a reason for cancellation..."></textarea>
+      </div>
+      
+      <div *ngIf="cancelError" class="text-red-600 text-sm">{{ cancelError }}</div>
+    </div>
+    
+    <div class="flex justify-end gap-3 mt-6">
+      <button (click)="closeCancelModal()" class="px-4 py-2 text-gray-700 bg-gray-200 rounded-md hover:bg-gray-300">
+        Keep Booking
+      </button>
+      <button (click)="cancelBooking()" class="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700">
+        Cancel Booking
+      </button>
+    </div>
+  </div>
+</div>

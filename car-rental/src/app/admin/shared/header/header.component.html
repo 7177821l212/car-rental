@@ -1,0 +1,305 @@
+<header class="bg-white shadow-sm">
+  <div class="py-3 px-6 flex justify-between items-center">
+    <div class="flex items-center">
+      <!-- <div class="hamburger mr-2">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </div> -->
+      <ol class="flex items-center text-sm text-gray-600">
+        <li class="flex items-center">
+          <ng-container [ngSwitch]="pageIcon">
+            <svg *ngSwitchCase="'dashboard'" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+            </svg>
+            <svg *ngSwitchCase="'car'" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 13l2-5h14l2 5M5 13v4a1 1 0 001 1h1a1 1 0 001-1v-1h6v1a1 1 0 001 1h1a1 1 0 001-1v-4" />
+              <circle cx="7.5" cy="17.5" r="1.5" />
+              <circle cx="16.5" cy="17.5" r="1.5" />
+            </svg>
+            <svg *ngSwitchCase="'users'" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m9-4a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <svg *ngSwitchCase="'feedback'" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m-2 8a9 9 0 110-18 9 9 0 010 18z" />
+            </svg>
+            <svg *ngSwitchCase="'report'" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2a2 2 0 012-2h2a2 2 0 012 2v2m-6 4h6a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <svg *ngSwitchCase="'content'" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+            </svg>
+            <svg *ngSwitchCase="'help'" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 14h.01M16 10h.01M12 18h.01M12 6h.01" />
+            </svg>
+            <svg *ngSwitchCase="'booking'" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <svg *ngSwitchCase="'payment'" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <rect x="2" y="7" width="20" height="10" rx="2" ry="2" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2 9h20M7 16h.01M7 13h.01" />
+            </svg>
+          </ng-container>
+          <span class="text-gray-900 font-medium">{{ pageTitle }}</span>
+        </li>
+      </ol>
+    </div>
+    <div class="flex items-center space-x-4">
+      <!-- Notification dropdown -->
+      <div class="relative">
+        <button 
+          (click)="toggleNotificationDropdown($event)"
+          class="p-1 text-gray-500 hover:text-gray-700 focus:outline-none transition-colors duration-200"
+          aria-label="Notifications"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
+          </svg>
+          <span class="absolute top-0 right-0 h-2 w-2 rounded-full bg-red-500 animate-pulse"></span>
+        </button>
+        
+        <!-- Notification dropdown content -->
+        <div 
+          *ngIf="showNotificationDropdown"
+          class="absolute right-0 mt-2 w-72 bg-white rounded-md shadow-lg py-1 z-50 border border-gray-200"
+          @dropdownAnimation
+        >
+          <div class="px-4 py-2 border-b border-gray-100">
+            <h3 class="text-sm font-medium text-gray-900">Notifications</h3>
+          </div>
+          <div class="max-h-60 overflow-y-auto">
+            <a href="#" (click)="handleNotificationClick($event)" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 border-b border-gray-100">
+              <div class="flex items-start">
+                <div class="flex-shrink-0 text-blue-500 mt-0.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z" />
+                  </svg>
+                </div>
+                <div class="ml-3">
+                  <p class="text-sm font-medium text-gray-900">New message</p>
+                  <p class="text-xs text-gray-500">You have 5 unread messages</p>
+                </div>
+              </div>
+            </a>
+            <a href="#" (click)="handleNotificationClick($event)" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 border-b border-gray-100">
+              <div class="flex items-start">
+                <div class="flex-shrink-0 text-green-500 mt-0.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                  </svg>
+                </div>
+                <div class="ml-3">
+                  <p class="text-sm font-medium text-gray-900">Task completed</p>
+                  <p class="text-xs text-gray-500">Your report is ready</p>
+                </div>
+              </div>
+            </a>
+            <a href="#" (click)="handleNotificationClick($event)" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+              <div class="flex items-start">
+                <div class="flex-shrink-0 text-yellow-500 mt-0.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+                  </svg>
+                </div>
+                <div class="ml-3">
+                  <p class="text-sm font-medium text-gray-900">Warning</p>
+                  <p class="text-xs text-gray-500">Server load high</p>
+                </div>
+              </div>
+            </a>
+          </div>
+          <div class="px-4 py-2 border-t border-gray-100">
+            <a href="#" (click)="handleNotificationClick($event)" class="text-xs font-medium text-blue-600 hover:text-blue-500">View all notifications</a>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Profile dropdown -->
+      <div class="relative">
+        <button 
+          (click)="toggleProfileDropdown($event)"
+          class="flex items-center focus:outline-none"
+          aria-label="User profile"
+        >
+          <img [src]="adminUser.avatar" alt="User" class="h-8 w-8 rounded-full object-cover mr-2 border border-gray-300">
+          <span class="font-medium text-gray-700 hidden sm:inline">{{ adminUser.name }}</span>
+        </button>
+        
+        <!-- Profile dropdown content -->
+        <div 
+          *ngIf="showProfileDropdown"
+          class="absolute right-0 mt-2 w-64 bg-white rounded-md shadow-lg py-1 z-50 border border-gray-200"
+          @dropdownAnimation
+        >
+          <!-- Admin Info Section -->
+          <div class="px-4 py-4 border-b border-gray-100 flex flex-col items-center">
+            <img [src]="adminUser.avatar" alt="User" class="h-16 w-16 rounded-full object-cover border border-gray-300 mb-2">
+            <p class="text-base font-semibold text-gray-900">{{ adminUser.name }}</p>
+            <p class="text-xs text-gray-500 mb-1">{{ adminUser.email }}</p>
+            <p class="text-xs text-gray-400">Role: <span class="font-medium text-blue-600">{{ adminUser.role || 'Administrator' }}</span></p>
+            <p class="text-xs text-gray-400">Phone: <span class="font-medium">{{ adminUser.phone }}</span></p>
+            <p class="text-xs text-gray-400">Location: <span class="font-medium">{{ adminUser.location }}</span></p>
+            <p class="text-xs text-gray-400">Last login: {{ lastLoginTime | date:'medium' }}</p>
+            <p class="text-xs text-gray-400">Status: <span class="font-medium" [ngClass]="{'text-green-600': adminUser.active, 'text-red-500': !adminUser.active}">{{ adminUser.active ? 'Active' : 'Inactive' }}</span></p>
+          </div>
+          <!-- Profile Links -->
+          <div class="py-1">
+            <a href="#" (click)="handleProfileLinkClick($event)" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+              </svg>
+              Your Profile
+            </a>
+            <a href="#" (click)="openSettings($event)" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              Settings
+            </a>
+          </div>
+          <!-- Sign Out -->
+          <div class="border-t border-gray-100"></div>
+          <a href="#" (click)="handleSignOutClick($event)" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+            </svg>
+            Sign out
+          </a>
+          <!-- Logout modal and spinner moved to admin-layout -->
+        </div>
+
+        <!-- Profile Modal -->
+        <div *ngIf="showProfileModal" class="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
+          <div class="bg-white rounded-lg shadow-xl w-full max-w-md p-6 relative mx-4">
+            <button (click)="closeProfileModal()" class="absolute top-2 right-2 text-gray-400 hover:text-gray-700" aria-label="Close profile">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+            <h2 class="text-lg font-bold text-gray-800 mb-4">Your Profile</h2>
+            <div class="flex flex-col items-center">
+              <img [src]="adminUser.avatar" alt="User" class="h-20 w-20 rounded-full object-cover border border-gray-300 mb-2">
+              <p class="text-base font-semibold text-gray-900">{{ adminUser.name }}</p>
+              <p class="text-xs text-gray-500 mb-1">{{ adminUser.email }}</p>
+              <p class="text-xs text-gray-400">Last login: {{ lastLoginTime | date:'medium' }}</p>
+            </div>
+            <div class="flex justify-end mt-4">
+              <button (click)="closeProfileModal()" class="px-4 py-2 rounded bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors">Close</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Settings Modal -->
+        <div *ngIf="showSettingsModal" class="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50" @modalAnimation>
+          <div class="bg-white rounded-lg shadow-xl w-full max-w-md p-6 relative mx-4">
+            <button (click)="closeSettings()" class="absolute top-2 right-2 text-gray-400 hover:text-gray-700" aria-label="Close settings">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+            <h2 class="text-lg font-bold text-gray-800 mb-4">Settings</h2>
+            <ul class="space-y-3">
+              <li>
+                <button (click)="openHelpCentre()" class="w-full text-left px-4 py-2 rounded hover:bg-gray-100 text-gray-700 flex items-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  Help Centre
+                </button>
+              </li>
+              <li>
+                <button (click)="changeMode()" class="w-full text-left px-4 py-2 rounded hover:bg-gray-100 text-gray-700 flex items-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                  </svg>
+                  Change Mode
+                </button>
+              </li>
+              <li class="flex items-center justify-between px-4 py-2">
+                <div class="flex items-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 01-6 0v-1m6 0H9" />
+                  </svg>
+                  <span class="text-gray-700">Notifications</span>
+                </div>
+                <label class="inline-flex relative items-center cursor-pointer">
+                  <input type="checkbox" class="sr-only peer" [(ngModel)]="notificationsEnabled" (change)="toggleNotifications()">
+                  <div class="w-10 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-500 rounded-full peer peer-checked:bg-blue-600 transition-colors"></div>
+                  <div class="absolute left-1 top-1 bg-white w-4 h-4 rounded-full shadow peer-checked:translate-x-4 transition-transform"></div>
+                </label>
+              </li>
+              <li>
+                <button (click)="resetPassword()" class="w-full text-left px-4 py-2 rounded hover:bg-gray-100 text-gray-700 flex items-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                  </svg>
+                  Reset Password
+                </button>
+              </li>
+              <li>
+                <button (click)="handleSignOutClick($event)" class="w-full text-left px-4 py-2 rounded hover:bg-red-100 text-red-600 flex items-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                  </svg>
+                  Sign out
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Reset Password Modal -->
+        <div *ngIf="showResetPasswordModal" class="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50" @modalAnimation>
+          <div class="bg-white rounded-lg shadow-xl w-full max-w-md p-6 relative mx-4">
+            <button (click)="closeResetPasswordModal()" class="absolute top-2 right-2 text-gray-400 hover:text-gray-700" aria-label="Close password reset">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+            <h2 class="text-lg font-bold text-gray-800 mb-4">Reset Password</h2>
+            <form (ngSubmit)="submitResetPassword()">
+              <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-1">New Password</label>
+                <input type="password" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required>
+              </div>
+              <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Confirm Password</label>
+                <input type="password" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required>
+              </div>
+              <div class="flex justify-end gap-2">
+                <button type="button" (click)="closeResetPasswordModal()" class="px-4 py-2 rounded bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors">Cancel</button>
+                <button type="submit" class="px-4 py-2 rounded bg-blue-600 text-white hover:bg-blue-700 transition-colors">Reset</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Change Mode Modal -->
+        <div *ngIf="showChangeModeModal" class="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50" @modalAnimation>
+          <div class="bg-white rounded-lg shadow-xl w-full max-w-md p-6 relative mx-4">
+            <button (click)="closeChangeModeModal()" class="absolute top-2 right-2 text-gray-400 hover:text-gray-700" aria-label="Close mode change">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+            <h2 class="text-lg font-bold text-gray-800 mb-4">Change Mode</h2>
+            <form (ngSubmit)="submitChangeMode(selectedMode)">
+              <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Select Mode</label>
+                <select [(ngModel)]="selectedMode" name="selectedMode" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                  <option value="light">Light Mode</option>
+                  <option value="dark">Dark Mode</option>
+                </select>
+              </div>
+              <div class="flex justify-end gap-2">
+                <button type="button" (click)="closeChangeModeModal()" class="px-4 py-2 rounded bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors">Cancel</button>
+                <button type="submit" class="px-4 py-2 rounded bg-blue-600 text-white hover:bg-blue-700 transition-colors">Apply</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>

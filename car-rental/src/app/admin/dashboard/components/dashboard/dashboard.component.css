@@ -1,0 +1,61 @@
+/* Custom styles that can't be done with Tailwind */
+.hamburger {
+  display: none;
+  cursor: pointer;
+  padding: 10px;
+}
+
+@media (max-width: 768px) {
+  .hamburger {
+    display: block;
+  }
+  
+  aside {
+    position: fixed;
+    left: -100%;
+    top: 0;
+    bottom: 0;
+    transition: all 0.3s ease;
+    z-index: 1000;
+  }
+  
+  aside.active {
+    left: 0;
+  }
+  
+  .stats-cards {
+    grid-template-columns: 1fr !important;
+  }
+  
+  table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 640px) {
+  .header-content {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .header-actions {
+    margin-top: 1rem;
+    width: 100%;
+    justify-content: space-between;
+  }
+  
+  .pagination {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  
+  .pagination button {
+    margin-bottom: 0.5rem;
+  }
+  
+  table td, table th {
+    padding: 0.5rem;
+  }
+}

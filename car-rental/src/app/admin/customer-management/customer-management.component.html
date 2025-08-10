@@ -1,0 +1,345 @@
+<!-- Toast Notification -->
+<div *ngIf="showToast" class="fixed top-6 right-6 z-[9999]">
+  <div class="toast-notification bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg animate-fade-in-out">
+    {{ toastMessage }}
+  </div>
+</div>
+
+<!-- Customer Management Content -->
+<div class="flex-1 flex flex-col overflow-auto">
+
+  <main class="flex-1 overflow-y-auto p-6 bg-gray-50">
+    <div class="flex justify-between items-center mb-6">
+      <h1 class="text-2xl font-bold text-gray-800">Customer Management</h1>
+    </div>
+
+    <!-- Search and Filter Bar -->
+    <div class="bg-white rounded-lg shadow-sm p-4 mb-6 card-hover">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between space-y-4 md:space-y-0">
+        <div class="relative w-full md:w-64">
+          <input type="text" [(ngModel)]="searchTerm" (ngModelChange)="applyFilters()" placeholder="Search customers..."
+            class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent">
+          <div class="absolute left-3 top-2.5 text-gray-400">
+            <i class="fas fa-search"></i>
+          </div>
+        </div>
+        <div class="flex space-x-2">
+          <select [(ngModel)]="statusFilter" (ngModelChange)="applyFilters()"
+            class="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent">
+            <option value="all">All Customers</option>
+            <option value="active">Active</option>
+            <option value="suspended">Blocked</option>
+          </select>
+          <select [(ngModel)]="sortBy" (ngModelChange)="applyFilters()"
+            class="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent">
+            <option value="default">Sort By</option>
+            <option value="name">Name (A-Z)</option>
+            <option value="email">Email</option>
+            <option value="status">Status</option>
+            <option value="date">Date</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Customers Table -->
+    <div class="bg-white rounded-lg shadow-sm overflow-hidden card-hover">
+      <div class="overflow-x-auto table-wrapper">
+        <table class="min-w-full divide-y divide-gray-200">
+          <thead class="bg-gray-100">
+            <tr>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Full Name</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Username</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Mobile</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Documents</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="bg-white divide-y divide-gray-200">
+            <tr *ngFor="let customer of paginatedCustomers; let i = index">
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 font-mono">{{ customer.id }}</td>
+              <td class="px-6 py-4 whitespace-nowrap">{{ customer.full_name }}</td>
+              <td class="px-6 py-4 whitespace-nowrap">{{ customer.username }}</td>
+              <td class="px-6 py-4 whitespace-nowrap">{{ customer.email }}</td>
+              <td class="px-6 py-4 whitespace-nowrap">{{ customer.mobile }}</td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <div class="flex items-center space-x-3">
+                  <!-- Aadhaar Document -->
+                  <div class="flex items-center">
+                    <i class="fas fa-id-card text-blue-600 mr-1"></i>
+                    <span *ngIf="customer.aadhaarNumber" class="text-green-600 text-xs font-semibold">✓</span>
+                    <span *ngIf="!customer.aadhaarNumber" class="text-red-600 text-xs font-semibold">✗</span>
+                    <button *ngIf="customer.aadhaarNumber"
+                      (click)="downloadDocument(customer.id, 'aadhaar')"
+                      class="ml-2 text-blue-600 hover:text-blue-800 text-xs bg-blue-50 hover:bg-blue-100 px-2 py-1 rounded"
+                      title="Download Aadhaar PDF">
+                      <i class="fas fa-download mr-1"></i> Aadhaar
+                    </button>
+                  </div>
+                  <!-- Driving License Document -->
+                  <div class="flex items-center">
+                    <i class="fas fa-car text-green-600 mr-1"></i>
+                    <span *ngIf="customer.drivingLicenseNo" class="text-green-600 text-xs font-semibold">✓</span>
+                    <span *ngIf="!customer.drivingLicenseNo" class="text-red-600 text-xs font-semibold">✗</span>
+                    <button *ngIf="customer.drivingLicenseNo"
+                      (click)="downloadDocument(customer.id, 'dl')"
+                      class="ml-2 text-green-600 hover:text-green-800 text-xs bg-green-50 hover:bg-green-100 px-2 py-1 rounded"
+                      title="Download Driving License PDF">
+                      <i class="fas fa-download mr-1"></i> DL
+                    </button>
+                  </div>
+                </div>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <span [ngClass]="{
+                  'text-green-600': customer.status === 'active',
+                  'text-red-600': customer.status === 'suspended'
+                }" class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full">
+                  {{ customer.status === 'active' ? 'Active' : 'Blocked' }}
+                </span>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                <div class="flex items-center space-x-2">
+                  <button (click)="viewCustomer(customer)" class="text-blue-600 hover:text-blue-900 p-1 rounded transition-colors" title="View Details">
+                    <i class="fas fa-eye text-sm"></i>
+                  </button>
+                  <button (click)="editCustomer(customer)" class="text-green-600 hover:text-green-900 p-1 rounded transition-colors" title="Edit Customer">
+                    <i class="fas fa-edit text-sm"></i>
+                  </button>
+                  <button (click)="openBlockConfirm(customer)"
+                    [class.text-yellow-600]="customer.status === 'active'"
+                    [class.hover:text-yellow-900]="customer.status === 'active'"
+                    [class.text-green-600]="customer.status === 'suspended'"
+                    [class.hover:text-green-900]="customer.status === 'suspended'"
+                    [disabled]="isBlocking"
+                    class="mr-3" 
+                    [title]="customer.status === 'suspended' ? 'Unblock Customer' : 'Block Customer'">
+                    <i [class.fa-user-lock]="customer.status === 'active'" [class.fa-user-check]="customer.status === 'suspended'" class="fas"></i>
+                    <span *ngIf="isBlocking" class="ml-1 text-xs">Processing...</span>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <div *ngIf="filteredCustomers.length > 0" class="bg-white px-4 py-3 flex items-center justify-between border-t border-gray-200 sm:px-6">
+        <div class="flex-1 flex justify-between sm:hidden">
+          <button (click)="prevPage()" [disabled]="currentPage === 1" class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+            Previous
+          </button>
+          <button (click)="nextPage()" [disabled]="currentPage === totalPages" class="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+            Next
+          </button>
+        </div>
+        <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+          <div>
+            <p class="text-sm text-gray-700">
+              Showing <span class="font-medium">{{ pageStart }}</span> to <span class="font-medium">{{ pageEnd }}</span> of <span class="font-medium">{{ filteredCustomers.length }}</span> results
+            </p>
+          </div>
+          <div>
+            <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+              <button (click)="prevPage()" [disabled]="currentPage === 1" class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                <span class="sr-only">Previous</span>
+                <i class="fas fa-chevron-left"></i>
+              </button>
+              <button *ngFor="let page of [].constructor(totalPages); let i = index" (click)="changePage(i + 1)" [class]="i + 1 === currentPage ? 'bg-blue-50 border-blue-500 text-blue-600' : 'bg-white border-gray-300 text-gray-500 hover:bg-gray-50'" class="relative inline-flex items-center px-4 py-2 border text-sm font-medium">
+                {{ i + 1 }}
+              </button>
+              <button (click)="nextPage()" [disabled]="currentPage === totalPages" class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                <span class="sr-only">Next</span>
+                <i class="fas fa-chevron-right"></i>
+              </button>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Customer Details Modal -->
+  <div *ngIf="currentViewCustomer" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+    <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+      <div class="mt-3 text-center">
+        <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-blue-100">
+          <i class="fas fa-user text-blue-600"></i>
+        </div>
+        <h3 class="text-lg leading-6 font-medium text-gray-900 mt-4">Customer Details</h3>
+        <div class="mt-2 px-7 py-3">
+          <div class="text-sm text-gray-500 text-left">
+            <p><strong>Name:</strong> {{ currentViewCustomer.full_name }}</p>
+            <p><strong>Email:</strong> {{ currentViewCustomer.email }}</p>
+            <p><strong>Mobile:</strong> {{ currentViewCustomer.mobile }}</p>
+            <p><strong>Status:</strong> 
+              <span [ngClass]="{
+                'text-green-600': currentViewCustomer.status === 'active',
+                'text-red-600': currentViewCustomer.status === 'suspended'
+              }">
+                {{ currentViewCustomer.status === 'active' ? 'Active' : 'Blocked' }}
+              </span>
+            </p>
+            <p><strong>Address:</strong> {{ currentViewCustomer.address || 'Not provided' }}</p>
+            <p><strong>City:</strong> {{ currentViewCustomer.city || 'Not provided' }}</p>
+            <p><strong>State:</strong> {{ currentViewCustomer.state || 'Not provided' }}</p>
+          </div>
+        </div>
+        <div class="items-center px-4 py-3">
+          <button (click)="closeModal()" class="px-4 py-2 bg-gray-500 text-white text-base font-medium rounded-md w-full shadow-sm hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-300">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Customer Edit Modal -->
+  <div *ngIf="currentEditCustomer" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+    <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+      <div class="mt-3 text-center">
+        <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100">
+          <i class="fas fa-edit text-green-600"></i>
+        </div>
+        <h3 class="text-lg leading-6 font-medium text-gray-900 mt-4">Edit Customer</h3>
+        <div class="mt-2 px-7 py-3">
+          <form class="text-left">
+            <div class="mb-4">
+              <label class="block text-sm font-medium text-gray-700">Full Name</label>
+              <input type="text" [(ngModel)]="currentEditCustomer.full_name" name="full_name" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+            </div>
+            <div class="mb-4">
+              <label class="block text-sm font-medium text-gray-700">Email</label>
+              <input type="email" [(ngModel)]="currentEditCustomer.email" name="email" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+            </div>
+            <div class="mb-4">
+              <label class="block text-sm font-medium text-gray-700">Mobile</label>
+              <input type="text" [(ngModel)]="currentEditCustomer.mobile" name="mobile" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+            </div>
+            <div class="mb-4">
+              <label class="block text-sm font-medium text-gray-700">Address</label>
+              <textarea [(ngModel)]="currentEditCustomer.address" name="address" rows="3" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"></textarea>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-medium text-gray-700">City</label>
+                <input type="text" [(ngModel)]="currentEditCustomer.city" name="city" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700">State</label>
+                <input type="text" [(ngModel)]="currentEditCustomer.state" name="state" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="px-6 py-4 border-t border-gray-200 flex justify-between">
+          <div>
+
+            <!-- Confirm Delete Dialog for Edit Modal -->
+
+          </div>
+          <div class="flex space-x-3">
+            <button (click)="openCancelConfirm()" class="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+              Cancel
+            </button>
+            <button (click)="openEditConfirm()" [disabled]="!hasChanges()" class="px-4 py-2 border border-transparent rounded-lg text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed">
+              Save Changes
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Edit Modal -->
+  <div *ngIf="showEditConfirm" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+    <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+      <div class="mt-3 text-center">
+        <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100">
+          <i class="fas fa-check text-green-600"></i>
+        </div>
+        <h3 class="text-lg leading-6 font-medium text-gray-900 mt-4">Confirm Changes</h3>
+        <div class="mt-2 px-7 py-3">
+          <p class="text-sm text-gray-500">
+            Are you sure you want to save changes for <strong>{{ currentEditCustomer?.full_name }}</strong>?
+          </p>
+        </div>
+        <div class="items-center px-4 py-3">
+          <button (click)="handleEditConfirm()" class="px-4 py-2 bg-green-500 text-white text-base font-medium rounded-md w-full shadow-sm hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-green-300">
+            Save Changes
+          </button>
+          <button (click)="showEditConfirm = false" class="mt-3 px-4 py-2 bg-gray-300 text-gray-700 text-base font-medium rounded-md w-full shadow-sm hover:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-300">
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Cancel Modal -->
+  <div *ngIf="showCancelConfirm" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+    <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+      <div class="mt-3 text-center">
+        <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-yellow-100">
+          <i class="fas fa-exclamation-triangle text-yellow-600"></i>
+        </div>
+        <h3 class="text-lg leading-6 font-medium text-gray-900 mt-4">Discard Changes</h3>
+        <div class="mt-2 px-7 py-3">
+          <p class="text-sm text-gray-500">
+            Are you sure you want to discard changes for <strong>{{ currentEditCustomer?.full_name }}</strong>?
+          </p>
+          <p class="text-xs text-gray-400 mt-2">This action cannot be undone.</p>
+        </div>
+        <div class="items-center px-4 py-3">
+          <button (click)="handleCancelConfirm(true)" class="px-4 py-2 bg-yellow-500 text-white text-base font-medium rounded-md w-full shadow-sm hover:bg-yellow-600 focus:outline-none focus:ring-2 focus:ring-yellow-300">
+            Discard Changes
+          </button>
+          <button (click)="handleCancelConfirm(false)" class="mt-3 px-4 py-2 bg-gray-300 text-gray-700 text-base font-medium rounded-md w-full shadow-sm hover:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-300">
+            Keep Editing
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Block Modal -->
+  <div *ngIf="showBlockConfirm" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+    <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+      <div class="mt-3 text-center">
+        <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-orange-100">
+          <i class="fas fa-user-slash text-orange-600"></i>
+        </div>
+        <h3 class="text-lg leading-6 font-medium text-gray-900 mt-4">
+          {{ pendingBlockCustomer?.status === 'suspended' ? 'Unblock' : 'Block' }} Customer
+        </h3>
+        <div class="mt-2 px-7 py-3">
+          <p class="text-sm text-gray-500">
+            Are you sure you want to {{ pendingBlockCustomer?.status === 'suspended' ? 'unblock' : 'block' }} 
+            <strong>{{ pendingBlockCustomer?.full_name }}</strong>?
+          </p>
+          <p class="text-xs text-gray-400 mt-2">
+            {{ pendingBlockCustomer?.status === 'suspended' ? 'This will allow the customer to access the system again.' : 'This will prevent the customer from accessing the system.' }}
+          </p>
+        </div>
+        <div class="items-center px-4 py-3">
+          <button (click)="handleBlockConfirm()" 
+            class="px-4 py-2 bg-orange-500 text-white text-base font-medium rounded-md w-full shadow-sm hover:bg-orange-600 focus:outline-none focus:ring-2 focus:ring-orange-300"
+            [disabled]="isBlocking">
+            <span *ngIf="!isBlocking">{{ pendingBlockCustomer?.status === 'suspended' ? 'Unblock' : 'Block' }} Customer</span>
+            <span *ngIf="isBlocking">Processing...</span>
+          </button>
+          <button (click)="showBlockConfirm = false" 
+            class="mt-3 px-4 py-2 bg-gray-300 text-gray-700 text-base font-medium rounded-md w-full shadow-sm hover:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-300"
+            [disabled]="isBlocking">
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+

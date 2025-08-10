@@ -1,0 +1,258 @@
+<!-- src/app/auth/register/register.component.html -->
+<div class="min-h-screen bg-gray-50 flex flex-col md:flex-row">
+  <!-- Image Section -->
+  <div class="md:w-1/2 relative h-64 md:h-auto">
+    <img src="/assets/images/sign_up.jpg" alt="Sign up" class="w-full h-full object-cover">
+    <div class="absolute bottom-0 left-0 right-0 bg-black/50 text-white p-4 text-center">
+      <p class="text-sm md:text-base">Trusted by thousands of happy customers</p>
+    </div>
+    <a routerLink="/login" class="absolute top-4 left-4 bg-white/80 hover:bg-white transition-all duration-200 shadow-sm rounded-full p-2 flex items-center">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+      </svg>
+      <span class="ml-1 text-sm font-medium hidden md:inline">Back to Login</span>
+    </a>
+  </div>
+
+  <!-- Form Section -->
+  <div class="md:w-1/2 p-6 md:p-8 lg:p-12 flex items-center justify-center overflow-y-auto">
+    <div class="w-full max-w-md">
+      <div class="text-center mb-6">
+        <h2 class="text-2xl md:text-3xl font-bold text-gray-900 mb-2">
+          <span class="text-red-500">Your comfort is our priority.</span>
+          <span class="text-blue-700 block">Start your journey with us!</span>
+        </h2>
+       <h3 
+  class="text-xl font-semibold text-gray-800 mt-4 tracking-wide"
+  style="font-family: 'Oswald', sans-serif;"
+>CAR-RENTO REGISTRATION
+</h3>
+
+      </div>
+
+      <!-- Success Toast -->
+      <div *ngIf="showSuccessToast" class="mb-4 p-4 bg-green-100 border border-green-400 text-green-700 rounded-md flex items-center">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+        </svg>
+        {{ successMessage }}
+      </div>
+
+      <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="space-y-5">
+        <!-- Honeypot field for bot detection -->
+        <div style="display:none;">
+          <label for="website">Website</label>
+          <input type="text" id="website" name="website" [(ngModel)]="registerData.website" [ngModelOptions]="{standalone: true}" autocomplete="off" tabindex="-1" />
+        </div>
+        <!-- reCAPTCHA widget, shown only if needed -->
+        <div *ngIf="showRecaptcha">
+          <div
+            id="recaptcha-container"
+            class="g-recaptcha"
+            [attr.data-sitekey]="'6LdFlYwrAAAAADIpJYQl0vVtDbp_BVarSooDx3z7'">
+          </div>
+        </div>
+        <!-- Name and Username -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label for="full_name" class="block text-sm font-medium text-gray-700 mb-1">Full Name <span class="text-red-500">*</span></label>
+            <input type="text" id="full_name" formControlName="full_name" 
+                   class="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-all"
+                   [class.border-red-500]="registerForm.get('full_name')?.invalid && registerForm.get('full_name')?.touched">
+            <div *ngIf="registerForm.get('full_name')?.invalid && registerForm.get('full_name')?.touched" 
+                 class="text-red-500 text-xs mt-1 flex items-center">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 mr-1" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+              </svg>
+              Full name is required
+            </div>
+          </div>
+
+          <div>
+            <label for="user_name" class="block text-sm font-medium text-gray-700 mb-1">Username <span class="text-red-500">*</span></label>
+            <input type="text" id="user_name" formControlName="user_name" (input)="checkUsernameRequirements()"
+                   class="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-all"
+                   [class.border-red-500]="registerForm.get('user_name')?.invalid && registerForm.get('user_name')?.touched">
+            <div *ngIf="registerForm.get('user_name')?.invalid && registerForm.get('user_name')?.touched" 
+                 class="text-red-500 text-xs mt-1">
+              <div class="flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 mr-1" viewBox="0 0 20 20" fill="currentColor">
+                  <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+                </svg>
+                <span *ngIf="registerForm.get('user_name')?.errors?.['required']">Username is required</span>
+                <span *ngIf="registerForm.get('user_name')?.errors?.['minlength'] || registerForm.get('user_name')?.errors?.['maxlength']">Must be 8-20 characters</span>
+                <span *ngIf="registerForm.get('user_name')?.errors?.['pattern']">Invalid format</span>
+              </div>
+            </div>
+            <div *ngIf="registerForm.get('user_name')?.invalid && registerForm.get('user_name')?.touched" class="username-requirements grid grid-cols-2 gap-1 mt-2">
+              <div class="requirement flex items-center text-xs" id="username-length">
+                <i class="fas fa-circle text-xs mr-1"></i>
+                <span>8-20 characters</span>
+              </div>
+              <div class="requirement flex items-center text-xs" id="username-uppercase">
+                <i class="fas fa-circle text-xs mr-1"></i>
+                <span>1 uppercase</span>
+              </div>
+              <div class="requirement flex items-center text-xs" id="username-special">
+                <i class="fas fa-circle text-xs mr-1"></i>
+                <span>1 special char</span>
+              </div>
+              <div class="requirement flex items-center text-xs" id="username-number">
+                <i class="fas fa-circle text-xs mr-1"></i>
+                <span>1 number</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Email and Phone -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email <span class="text-red-500">*</span></label>
+            <input type="email" id="email" formControlName="email"
+                   class="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-all"
+                   [class.border-red-500]="registerForm.get('email')?.invalid && registerForm.get('email')?.touched">
+            <div *ngIf="registerForm.get('email')?.invalid && registerForm.get('email')?.touched" 
+                 class="text-red-500 text-xs mt-1 flex items-center">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 mr-1" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+              </svg>
+              <span *ngIf="registerForm.get('email')?.errors?.['required']">Email is required</span>
+              <span *ngIf="registerForm.get('email')?.errors?.['email']">Invalid email format</span>
+            </div>
+          </div>
+
+          <div>
+            <label for="phone_no" class="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
+            <input type="tel" id="phone_no" formControlName="phone_no"
+                   class="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-all">
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div>
+          <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password <span class="text-red-500">*</span></label>
+          <div class="relative">
+            <input [type]="showPassword ? 'text' : 'password'" id="password" formControlName="password" (input)="checkPasswordRequirements()"
+                   class="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-all pr-10"
+                   [class.border-red-500]="registerForm.get('password')?.invalid && registerForm.get('password')?.touched">
+            <button type="button" (click)="togglePasswordVisibility()" 
+                    class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600">
+              <i [class]="showPassword ? 'far fa-eye-slash' : 'far fa-eye'"></i>
+            </button>
+          </div>
+          <div *ngIf="registerForm.get('password')?.invalid && registerForm.get('password')?.touched" 
+               class="text-red-500 text-xs mt-1">
+            <div class="flex items-center">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 mr-1" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+              </svg>
+              <span *ngIf="registerForm.get('password')?.errors?.['required']">Password is required</span>
+              <span *ngIf="registerForm.get('password')?.errors?.['minlength']">Must be 8+ characters</span>
+              <span *ngIf="registerForm.get('password')?.errors?.['pattern']">Invalid format</span>
+            </div>
+          </div>
+          <div *ngIf="registerForm.get('password')?.invalid && registerForm.get('password')?.touched" class="password-requirements grid grid-cols-2 gap-1 mt-2">
+            <div class="requirement flex items-center text-xs" id="length">
+              <i class="fas fa-circle text-xs mr-1"></i>
+              <span>8+ characters</span>
+            </div>
+            <div class="requirement flex items-center text-xs" id="uppercase">
+              <i class="fas fa-circle text-xs mr-1"></i>
+              <span>1 uppercase</span>
+            </div>
+            <div class="requirement flex items-center text-xs" id="lowercase">
+              <i class="fas fa-circle text-xs mr-1"></i>
+              <span>1 lowercase</span>
+            </div>
+            <div class="requirement flex items-center text-xs" id="number">
+              <i class="fas fa-circle text-xs mr-1"></i>
+              <span>1 number</span>
+            </div>
+            <div class="requirement flex items-center text-xs" id="special">
+              <i class="fas fa-circle text-xs mr-1"></i>
+              <span>1 special char</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Confirm Password -->
+        <div>
+          <label for="confirm_password" class="block text-sm font-medium text-gray-700 mb-1">Confirm Password <span class="text-red-500">*</span></label>
+          <input type="password" id="confirm_password" formControlName="confirm_password"
+                 class="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-all"
+                 [class.border-red-500]="(registerForm.get('confirm_password')?.invalid && registerForm.get('confirm_password')?.touched) || registerForm.errors?.['mismatch']">
+          <div *ngIf="registerForm.get('confirm_password')?.invalid && registerForm.get('confirm_password')?.touched" 
+               class="text-red-500 text-xs mt-1 flex items-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 mr-1" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+            </svg>
+            Confirm password is required
+          </div>
+          <div *ngIf="registerForm.errors?.['mismatch'] && registerForm.get('confirm_password')?.touched" 
+               class="text-red-500 text-xs mt-1 flex items-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 mr-1" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+            </svg>
+            Passwords don't match
+          </div>
+        </div>
+
+        <!-- Gender -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Gender <span class="text-red-500">*</span></label>
+          <div class="flex flex-wrap gap-3 mt-1">
+            <label class="inline-flex items-center">
+              <input type="radio" name="gender" value="male" formControlName="gender" class="h-4 w-4 text-red-600 focus:ring-red-500">
+              <span class="ml-2 text-sm text-gray-700">Male</span>
+            </label>
+            <label class="inline-flex items-center">
+              <input type="radio" name="gender" value="female" formControlName="gender" class="h-4 w-4 text-red-600 focus:ring-red-500">
+              <span class="ml-2 text-sm text-gray-700">Female</span>
+            </label>
+            <label class="inline-flex items-center">
+              <input type="radio" name="gender" value="prefer_not_to_say" formControlName="gender" class="h-4 w-4 text-red-600 focus:ring-red-500">
+              <span class="ml-2 text-sm text-gray-700">Prefer not to say</span>
+            </label>
+          </div>
+          <div *ngIf="registerForm.get('gender')?.invalid && registerForm.get('gender')?.touched" 
+               class="text-red-500 text-xs mt-1 flex items-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 mr-1" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+            </svg>
+            Gender is required
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="pt-2">
+          <button type="submit" [disabled]="registerForm.invalid || isLoading"
+                  class="w-full py-2.5 px-4 bg-gray-900 text-white rounded-md hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-all disabled:opacity-70 disabled:cursor-not-allowed">
+            <span *ngIf="!isLoading" class="font-medium">Register</span>
+            <span *ngIf="isLoading" class="flex items-center justify-center">
+              <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+              Processing...
+            </span>
+          </button>
+        </div>
+
+        <!-- Error Message -->
+        <div *ngIf="errorMessage" class="text-red-500 text-sm text-center py-2 px-3 bg-red-50 rounded-md">
+          {{ errorMessage }}
+        </div>
+
+        <!-- Already a customer? Login link -->
+        <div class="text-center pt-2">
+          <p class="text-sm text-gray-600">
+            Already a customer?
+            <a routerLink="/login" class="text-red-500 font-medium hover:text-red-600 hover:underline">Login here</a>
+          </p>
+          <p class="text-xs text-gray-500 mt-1"><span class="text-red-500">*</span> Fields are mandatory to fill</p>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

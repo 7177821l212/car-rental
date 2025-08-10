@@ -1,0 +1,16 @@
+/* chatbot.component.css */
+iframe {
+  border: none;
+  border-radius: 12px;
+}
+
+/* Ensure chatbot popup/modal always appears above and at the top */
+.chatbot-popup, .chatbot-modal, .chatbot-window {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 9999 !important;
+  /* Adjust width/height as needed */
+}
+
+/* If your popup uses a different class, add it here or adjust selector */
