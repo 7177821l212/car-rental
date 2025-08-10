@@ -1,0 +1,1718 @@
+openapi: 3.0.0
+info:
+  title: Car Rental Management API
+  version: 1.0.0
+  description: Complete API for car rental management system including authentication, admin operations, user management, and customer services
+servers:
+  - url: http://localhost:3000
+    description: Local development server
+  - url: https://your-production-domain.com
+    description: Production server
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    AdminAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Admin JWT token
+
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Unique user identifier
+        username:
+          type: string
+          maxLength: 50
+          description: Unique username
+        email:
+          type: string
+          format: email
+          maxLength: 100
+          description: User email address
+        full_name:
+          type: string
+          maxLength: 100
+          description: User's full name
+        mobile:
+          type: string
+          maxLength: 20
+          description: Mobile number
+        gender:
+          type: string
+          enum: [Male, Female, "Prefer not to say"]
+          description: User gender
+        address:
+          type: string
+          maxLength: 255
+          description: User address
+        city:
+          type: string
+          maxLength: 50
+          description: City
+        state:
+          type: string
+          maxLength: 50
+          description: State
+        pincode:
+          type: string
+          maxLength: 10
+          description: Postal code
+        preferred_language:
+          type: string
+          maxLength: 50
+          default: English
+          description: Preferred language
+        date_of_birth:
+          type: string
+          format: date
+          description: Date of birth
+        payment_method:
+          type: string
+          enum: [Credit Card, Debit Card, PayPal, Bank Transfer, Cash]
+          description: Preferred payment method
+        pickup_location:
+          type: string
+          maxLength: 255
+          description: Preferred pickup location
+        role:
+          type: string
+          enum: [customer, admin]
+          default: customer
+          description: User role
+        status:
+          type: string
+          enum: [active, inactive, suspended, blocked]
+          default: active
+          description: User status
+        profile_picture:
+          type: string
+          maxLength: 255
+          description: Profile picture URL
+        aadhaarNumber:
+          type: string
+          maxLength: 20
+          description: Aadhaar number
+        aadhaarDownloadUrl:
+          type: string
+          maxLength: 255
+          description: Aadhaar document URL
+        drivingLicenseNo:
+          type: string
+          maxLength: 30
+          description: Driving license number
+        dlProofUrl:
+          type: string
+          maxLength: 255
+          description: Driving license document URL
+        created_at:
+          type: string
+          format: date-time
+          description: Account creation date
+
+    Car:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Unique car identifier
+        carName:
+          type: string
+          maxLength: 100
+          description: Car brand and model
+        carNumber:
+          type: string
+          maxLength: 20
+          description: Unique registration/license number
+        carType:
+          type: string
+          maxLength: 50
+          description: Car category/type (e.g., SUV, Sedan, Hatchback)
+        seats:
+          type: integer
+          minimum: 1
+          description: Number of seats
+        transmission:
+          type: string
+          maxLength: 20
+          description: Transmission type (e.g., Manual, Automatic)
+        fuelType:
+          type: string
+          maxLength: 20
+          description: Fuel type (e.g., Petrol, Diesel, Electric)
+        color:
+          type: string
+          maxLength: 30
+          description: Car color
+        mileage:
+          type: string
+          maxLength: 20
+          description: Mileage (e.g., 18km/l)
+        year:
+          type: integer
+          description: Year of manufacture
+        pricePerDay:
+          type: number
+          format: decimal
+          minimum: 0
+          description: Rental price per day
+        imageUrl:
+          type: string
+          maxLength: 255
+          description: URL to car image
+        status:
+          type: string
+          enum: [Available, Rented, Maintenance]
+          description: Car status
+        lastMaintenance:
+          type: string
+          format: date
+          description: Last maintenance date
+        insuranceExpiry:
+          type: string
+          format: date
+          description: Insurance expiry date
+        totalTrips:
+          type: integer
+          minimum: 0
+          default: 0
+          description: Number of times rented
+        thumbnail:
+          type: string
+          maxLength: 255
+          description: Thumbnail image URL
+        created_at:
+          type: string
+          format: date-time
+          description: Car registration date
+        updated_at:
+          type: string
+          format: date-time
+          description: Last update date
+
+    CarImage:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Unique image identifier
+        car_id:
+          type: integer
+          description: Associated car ID
+        image_data:
+          type: string
+          format: binary
+          description: Image binary data
+        image_type:
+          type: string
+          description: MIME type of the image
+        created_at:
+          type: string
+          format: date-time
+          description: Upload date
+
+    SearchForm:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Unique search form identifier
+        user_id:
+          type: integer
+          nullable: true
+          description: User ID if logged in; NULL for guests
+        pickup_city:
+          type: string
+          maxLength: 100
+          description: Pickup city
+        drop_city:
+          type: string
+          maxLength: 100
+          description: Drop city
+        pickup_date:
+          type: string
+          format: date
+          description: Pickup date
+        drop_date:
+          type: string
+          format: date
+          description: Drop date
+        created_at:
+          type: string
+          format: date-time
+          description: Form submission date
+
+    Query:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique query identifier
+        name:
+          type: string
+          description: Customer name
+        email:
+          type: string
+          format: email
+          description: Customer email
+        phone:
+          type: string
+          description: Customer phone number
+        message:
+          type: string
+          description: Query message
+        createdAt:
+          type: string
+          format: date-time
+          description: Query submission date
+
+    LoginRequest:
+      type: object
+      required:
+        - username
+        - password
+      properties:
+        username:
+          type: string
+          description: Username or email
+        password:
+          type: string
+          description: User password
+        website:
+          type: string
+          description: Honeypot field (should be empty)
+
+    RegisterRequest:
+      type: object
+      required:
+        - username
+        - password
+        - full_name
+        - email
+      properties:
+        username:
+          type: string
+          maxLength: 50
+          description: Unique username
+        password:
+          type: string
+          minLength: 6
+          description: User password
+        full_name:
+          type: string
+          maxLength: 100
+          description: User's full name
+        email:
+          type: string
+          format: email
+          maxLength: 100
+          description: User email address
+        mobile:
+          type: string
+          maxLength: 20
+          description: Mobile number
+        address:
+          type: string
+          maxLength: 255
+          description: User address
+        website:
+          type: string
+          description: Honeypot field (should be empty)
+        recaptchaToken:
+          type: string
+          description: reCAPTCHA token (required if honeypot triggered)
+
+    AuthResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          description: Response message
+        user:
+          $ref: '#/components/schemas/User'
+        token:
+          type: string
+          description: JWT access token
+        refreshToken:
+          type: string
+          description: JWT refresh token
+
+    CarStats:
+      type: object
+      properties:
+        totalCars:
+          type: integer
+          description: Total number of cars
+        availableCars:
+          type: integer
+          description: Number of available cars
+        rentedCars:
+          type: integer
+          description: Number of rented cars
+        maintenanceCars:
+          type: integer
+          description: Number of cars in maintenance
+
+    CustomerStats:
+      type: object
+      properties:
+        totalCustomers:
+          type: integer
+          description: Total number of customers
+        activeCustomers:
+          type: integer
+          description: Number of active customers
+        blockedCustomers:
+          type: integer
+          description: Number of blocked customers
+
+paths:
+  # Health Check
+  /api/health:
+    get:
+      summary: Health check endpoint
+      description: Check if the API is running
+      responses:
+        '200':
+          description: API is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "ok"
+
+  # Test Endpoints
+  /api/test:
+    get:
+      summary: Test endpoint
+      description: Verify backend is running correctly
+      responses:
+        '200':
+          description: Backend is running
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Backend is running correctly"
+
+  /api/admin/test:
+    get:
+      summary: Admin test endpoint
+      description: Verify admin routes are accessible
+      responses:
+        '200':
+          description: Admin routes are working
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Admin routes are accessible"
+                  timestamp:
+                    type: string
+                    format: date-time
+
+  # Authentication Endpoints
+  /api/auth/login:
+    post:
+      summary: User login
+      description: Authenticate user and return JWT tokens
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            example:
+              username: "john_doe"
+              password: "password123"
+              website: ""
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          description: Missing required fields
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Username and password are required"
+        '401':
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Invalid email or password"
+
+  /api/auth/register:
+    post:
+      summary: User registration
+      description: Register a new user account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+            example:
+              username: "john_doe"
+              password: "password123"
+              full_name: "John Doe"
+              email: "john@example.com"
+              mobile: "+1234567890"
+              address: "123 Main St, City, State"
+              website: ""
+      responses:
+        '201':
+          description: User registered successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "User registered successfully"
+                  user:
+                    $ref: '#/components/schemas/User'
+        '400':
+          description: Missing required fields
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Missing required fields"
+        '409':
+          description: Email already registered
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Email already registered"
+        '403':
+          description: reCAPTCHA required
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  recaptcha_required:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Suspicious activity detected. Please complete the reCAPTCHA."
+
+  /api/auth/refresh-token:
+    post:
+      summary: Refresh JWT token
+      description: Get new access token using refresh token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - refreshToken
+              properties:
+                refreshToken:
+                  type: string
+                  description: JWT refresh token
+            example:
+              refreshToken: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+      responses:
+        '200':
+          description: Token refreshed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+                    description: New JWT access token
+                  refreshToken:
+                    type: string
+                    description: New JWT refresh token
+        '401':
+          description: Invalid refresh token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Invalid refresh token"
+
+  /api/auth/revoke-token:
+    post:
+      summary: Revoke JWT token
+      description: Revoke a refresh token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - refreshToken
+              properties:
+                refreshToken:
+                  type: string
+                  description: JWT refresh token to revoke
+            example:
+              refreshToken: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+      responses:
+        '200':
+          description: Token revoked successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Token revoked successfully"
+
+  /api/auth/request-password-reset:
+    post:
+      summary: Request password reset
+      description: Send password reset OTP to user email
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+              properties:
+                email:
+                  type: string
+                  format: email
+                  description: User email address
+            example:
+              email: "john@example.com"
+      responses:
+        '200':
+          description: Password reset email sent
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Password reset email sent"
+        '404':
+          description: Email not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Email not found"
+
+  /api/auth/reset-password-with-otp:
+    post:
+      summary: Reset password with OTP
+      description: Reset password using OTP sent to email
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - otp
+                - newPassword
+              properties:
+                email:
+                  type: string
+                  format: email
+                  description: User email address
+                otp:
+                  type: string
+                  description: OTP received via email
+                newPassword:
+                  type: string
+                  minLength: 6
+                  description: New password
+            example:
+              email: "john@example.com"
+              otp: "123456"
+              newPassword: "newpassword123"
+      responses:
+        '200':
+          description: Password reset successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Password reset successful"
+        '400':
+          description: Invalid OTP
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Invalid OTP"
+
+  /api/auth/test:
+    get:
+      summary: Auth test endpoint
+      description: Test authentication routes
+      responses:
+        '200':
+          description: Auth routes are working
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Auth routes are working"
+
+  # Admin Car Management Endpoints
+  /api/admin/cars:
+    get:
+      summary: Get all cars
+      description: Retrieve all cars with pagination and filtering
+      security:
+        - AdminAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+          description: Page number
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+          description: Number of items per page
+        - name: search
+          in: query
+          schema:
+            type: string
+          description: Search term for car name or number
+        - name: carType
+          in: query
+          schema:
+            type: string
+          description: Filter by car type
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [Available, Rented, Maintenance]
+          description: Filter by car status
+      responses:
+        '200':
+          description: List of cars
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  cars:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Car'
+                  total:
+                    type: integer
+                    description: Total number of cars
+                  page:
+                    type: integer
+                    description: Current page
+                  totalPages:
+                    type: integer
+                    description: Total number of pages
+
+    post:
+      summary: Add new car
+      description: Create a new car entry
+      security:
+        - AdminAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - carName
+                - carNumber
+                - carType
+                - seats
+                - transmission
+                - fuelType
+                - pricePerDay
+                - status
+              properties:
+                carName:
+                  type: string
+                  maxLength: 100
+                  description: Car brand and model
+                carNumber:
+                  type: string
+                  maxLength: 20
+                  description: Unique registration number
+                carType:
+                  type: string
+                  maxLength: 50
+                  description: Car category/type
+                seats:
+                  type: integer
+                  minimum: 1
+                  description: Number of seats
+                transmission:
+                  type: string
+                  maxLength: 20
+                  description: Transmission type
+                fuelType:
+                  type: string
+                  maxLength: 20
+                  description: Fuel type
+                color:
+                  type: string
+                  maxLength: 30
+                  description: Car color
+                mileage:
+                  type: string
+                  maxLength: 20
+                  description: Mileage
+                year:
+                  type: integer
+                  description: Year of manufacture
+                pricePerDay:
+                  type: number
+                  minimum: 0
+                  description: Rental price per day
+                imageUrl:
+                  type: string
+                  maxLength: 255
+                  description: Car image URL
+                status:
+                  type: string
+                  enum: [Available, Rented, Maintenance]
+                  description: Car status
+                lastMaintenance:
+                  type: string
+                  format: date
+                  description: Last maintenance date
+                insuranceExpiry:
+                  type: string
+                  format: date
+                  description: Insurance expiry date
+                totalTrips:
+                  type: integer
+                  minimum: 0
+                  default: 0
+                  description: Number of times rented
+                thumbnail:
+                  type: string
+                  maxLength: 255
+                  description: Thumbnail image URL
+            example:
+              carName: "Toyota Camry"
+              carNumber: "MH01AB1234"
+              carType: "sedan"
+              seats: 5
+              transmission: "Automatic"
+              fuelType: "Petrol"
+              color: "White"
+              mileage: "18km/l"
+              year: 2023
+              pricePerDay: 2500
+              imageUrl: "https://example.com/car-image.jpg"
+              status: "Available"
+              lastMaintenance: "2024-01-15"
+              insuranceExpiry: "2025-01-15"
+              totalTrips: 0
+              thumbnail: "https://example.com/car-thumbnail.jpg"
+      responses:
+        '201':
+          description: Car created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Car'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Validation error"
+                  errors:
+                    type: array
+                    items:
+                      type: string
+                    example: ["Car name is required", "Invalid car number format"]
+
+  /api/admin/cars/{id}:
+    get:
+      summary: Get car by ID
+      description: Retrieve a specific car by its ID
+      security:
+        - AdminAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: Car ID
+      responses:
+        '200':
+          description: Car details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Car'
+        '404':
+          description: Car not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Car not found"
+
+    put:
+      summary: Update car
+      description: Update car information
+      security:
+        - AdminAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: Car ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Car'
+      responses:
+        '200':
+          description: Car updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Car'
+        '404':
+          description: Car not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Car not found"
+
+    delete:
+      summary: Delete car
+      description: Delete a car by ID
+      security:
+        - AdminAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: Car ID
+      responses:
+        '204':
+          description: Car deleted successfully
+        '404':
+          description: Car not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Car not found"
+
+  /api/admin/cars/{id}/status:
+    patch:
+      summary: Update car status
+      description: Update the status of a car
+      security:
+        - AdminAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: Car ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - status
+              properties:
+                status:
+                  type: string
+                  enum: [Available, Rented, Maintenance]
+                  description: New car status
+            example:
+              status: "Maintenance"
+      responses:
+        '200':
+          description: Car status updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Car'
+        '404':
+          description: Car not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Car not found"
+
+  /api/admin/cars/stats:
+    get:
+      summary: Get car statistics
+      description: Retrieve car statistics for dashboard
+      security:
+        - AdminAuth: []
+      responses:
+        '200':
+          description: Car statistics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CarStats'
+
+  /api/admin/cars/count:
+    get:
+      summary: Get car count
+      description: Get total number of cars
+      security:
+        - AdminAuth: []
+      responses:
+        '200':
+          description: Car count
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  count:
+                    type: integer
+                    description: Total number of cars
+
+  /api/admin/cars/{id}/images:
+    post:
+      summary: Upload car images
+      description: Upload multiple images for a car
+      security:
+        - AdminAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: Car ID
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                images:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                  description: Car images (max 10 files)
+      responses:
+        '201':
+          description: Images uploaded successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Images uploaded successfully"
+                  images:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                          description: Image ID
+                        image_type:
+                          type: string
+                          description: MIME type
+        '404':
+          description: Car not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Car not found"
+
+    get:
+      summary: Get car images
+      description: Retrieve all images for a car
+      security:
+        - AdminAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: Car ID
+      responses:
+        '200':
+          description: Car images
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  images:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                          description: Image ID
+                        image_type:
+                          type: string
+                          description: MIME type
+                        data:
+                          type: string
+                          description: Base64 encoded image data
+        '404':
+          description: Car not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Car not found"
+
+  /api/admin/cars/images/{imageId}:
+    delete:
+      summary: Delete car image
+      description: Delete a specific car image
+      security:
+        - AdminAuth: []
+      parameters:
+        - name: imageId
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: Image ID
+      responses:
+        '200':
+          description: Image deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Image deleted successfully"
+        '404':
+          description: Image not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Image not found"
+
+  # Admin Customer Management Endpoints
+  /api/admin/customers:
+    get:
+      summary: Get all customers
+      description: Retrieve all customer accounts
+      security:
+        - AdminAuth: []
+      responses:
+        '200':
+          description: List of customers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+
+  /api/admin/customers/count:
+    get:
+      summary: Get customer count
+      description: Get total number of customers
+      security:
+        - AdminAuth: []
+      responses:
+        '200':
+          description: Customer count
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  count:
+                    type: integer
+                    description: Total number of customers
+
+  /api/admin/customers/{id}:
+    get:
+      summary: Get customer by ID
+      description: Retrieve a specific customer by ID
+      security:
+        - AdminAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: Customer ID
+      responses:
+        '200':
+          description: Customer details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '404':
+          description: Customer not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Customer not found"
+
+    put:
+      summary: Update customer
+      description: Update customer information
+      security:
+        - AdminAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: Customer ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/User'
+      responses:
+        '200':
+          description: Customer updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '404':
+          description: Customer not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Customer not found"
+
+    delete:
+      summary: Delete customer
+      description: Delete a customer account
+      security:
+        - AdminAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: Customer ID
+      responses:
+        '200':
+          description: Customer deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Customer deleted successfully"
+        '404':
+          description: Customer not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Customer not found"
+
+  /api/admin/customers/{id}/block:
+    patch:
+      summary: Toggle customer block status
+      description: Block or unblock a customer account
+      security:
+        - AdminAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: Customer ID
+      responses:
+        '200':
+          description: Customer block status updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Customer blocked successfully"
+                  status:
+                    type: string
+                    enum: [active, blocked]
+                    description: New customer status
+        '404':
+          description: Customer not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Customer not found"
+
+  # Admin Last Login Endpoint
+  /api/admin/last-login:
+    get:
+      summary: Get admin last login
+      description: Retrieve admin's last login information
+      security:
+        - AdminAuth: []
+      responses:
+        '200':
+          description: Admin last login info
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  lastLogin:
+                    type: string
+                    format: date-time
+                    description: Last login timestamp
+
+  # Public Car Endpoints (for customers)
+  /api/cars/available:
+    get:
+      summary: Get available cars
+      description: Retrieve available cars for customers to view and book (public endpoint)
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+          description: Page number
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+          description: Number of items per page
+        - name: search
+          in: query
+          schema:
+            type: string
+          description: Search term for car name or type
+        - name: carType
+          in: query
+          schema:
+            type: string
+          description: Filter by car type
+        - name: minPrice
+          in: query
+          schema:
+            type: number
+          description: Minimum price per day
+        - name: maxPrice
+          in: query
+          schema:
+            type: number
+          description: Maximum price per day
+      responses:
+        '200':
+          description: List of available cars
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  cars:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Car'
+                  total:
+                    type: integer
+                    description: Total number of available cars
+                  page:
+                    type: integer
+                    description: Current page
+                  totalPages:
+                    type: integer
+                    description: Total number of pages
+                  itemsPerPage:
+                    type: integer
+                    description: Number of items per page
+
+  # User Endpoints
+  /api/search-form:
+    post:
+      summary: Submit search form
+      description: Submit a car search form (requires authentication)
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - pickup_city
+                - drop_city
+                - pickup_date
+                - drop_date
+              properties:
+                pickup_city:
+                  type: string
+                  maxLength: 100
+                  description: Pickup city
+                drop_city:
+                  type: string
+                  maxLength: 100
+                  description: Drop city
+                pickup_date:
+                  type: string
+                  format: date
+                  description: Pickup date
+                drop_date:
+                  type: string
+                  format: date
+                  description: Drop date
+            example:
+              pickup_city: "Mumbai"
+              drop_city: "Pune"
+              pickup_date: "2024-02-15"
+              drop_date: "2024-02-18"
+      responses:
+        '201':
+          description: Search form submitted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Search form submitted"
+                  searchForm:
+                    $ref: '#/components/schemas/SearchForm'
+        '400':
+          description: Missing required fields
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Missing required fields"
+
+  /api/search-form/latest:
+    get:
+      summary: Get latest search form
+      description: Retrieve the most recent search form for the authenticated user
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Latest search form
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchForm'
+        '404':
+          description: No search form found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "No search form found"
+
+  /api/customer/last-login:
+    get:
+      summary: Get customer last login
+      description: Retrieve customer's last login information
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Customer last login info
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  lastLogin:
+                    type: string
+                    format: date-time
+                    description: Last login timestamp
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Unauthorized"
+        '403':
+          description: Forbidden - Not a customer
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Forbidden: Not a customer"
+        '404':
+          description: No login record found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "No login record found"
+
+  /api/profile:
+    get:
+      summary: Get user profile
+      description: Retrieve authenticated user's profile information
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Unauthorized"
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "User not found"
+
+  # Queries Endpoints
+  /api/queries:
+    get:
+      summary: Get all queries
+      description: Retrieve all customer queries (admin only)
+      security:
+        - AdminAuth: []
+      responses:
+        '200':
+          description: List of queries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Query'
+
+    post:
+      summary: Submit query
+      description: Submit a customer query/contact form
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - email
+                - message
+              properties:
+                name:
+                  type: string
+                  description: Customer name
+                email:
+                  type: string
+                  format: email
+                  description: Customer email
+                phone:
+                  type: string
+                  description: Customer phone number
+                message:
+                  type: string
+                  description: Query message
+                website:
+                  type: string
+                  description: Honeypot field (should be empty)
+            example:
+              name: "John Doe"
+              email: "john@example.com"
+              phone: "+1234567890"
+              message: "I have a question about car rental services"
+              website: ""
+      responses:
+        '201':
+          description: Query submitted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Query submitted successfully"
+        '400':
+          description: Missing required fields
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Missing required fields"
+
+                
